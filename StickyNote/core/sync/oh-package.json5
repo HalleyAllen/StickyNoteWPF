@@ -1,0 +1,9 @@
+{
+  "name": "core.sync",
+  "version": "1.0.0",
+  "main": "Index.ets",
+  "dependencies": {
+    "core.data": "file:../data",
+    "core.model": "file:../model"
+  }
+}

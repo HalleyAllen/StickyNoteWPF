@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "core.model",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

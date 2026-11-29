@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "common.ui",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

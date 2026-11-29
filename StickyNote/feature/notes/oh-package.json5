@@ -1,0 +1,11 @@
+{
+  "name": "feature.notes",
+  "version": "1.0.0",
+  "main": "Index.ets",
+  "dependencies": {
+    "core.model": "file:../../core/model",
+    "core.data": "file:../../core/data",
+    "common.ui": "file:../../common/ui",
+    "common.util": "file:../../common/util"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "feature.notes",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

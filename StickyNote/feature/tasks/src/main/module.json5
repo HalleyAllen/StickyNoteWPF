@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "feature.tasks",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

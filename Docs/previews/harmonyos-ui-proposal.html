@@ -1,0 +1,235 @@
+<style>
+#sn-harmony-plan{font-family:Inter,"HarmonyOS Sans SC","Microsoft YaHei",sans-serif;line-height:1.5;color-scheme:light dark}
+#sn-harmony-plan *{box-sizing:border-box}
+#sn-harmony-plan [hidden]{display:none!important}
+#sn-harmony-plan .sn-stage{display:flex;justify-content:center;padding:24px 8px 32px;min-height:860px}
+#sn-harmony-plan .sn-phone{--sn-bg:light-dark(#f6f6f2,#161c19);--sn-paper:light-dark(#ffffff,#222c26);--sn-ink:light-dark(#263a30,#edf2ed);--sn-muted:light-dark(#66726b,#aebdb3);--sn-line:light-dark(#e5e9e2,#39453c);--sn-accent:light-dark(#27664b,#b2d9a9);--sn-on-accent:light-dark(#ffffff,#203a25);--sn-soft:light-dark(#e7efe5,#314333);--sn-yellow:light-dark(#f3edcf,#3a3828);--sn-pink:light-dark(#f1e6df,#3b302c);--sn-danger:light-dark(#a53c3c,#f1abab);--sn-radius:8px;color-scheme:dark;width:390px;max-width:100%;background:var(--sn-bg);color:var(--sn-ink);border:1px solid var(--sn-line);border-radius:32px;overflow:hidden;align-self:start;box-shadow:0 18px 65px light-dark(#1d33240e,#00000030)}
+#sn-harmony-plan .sn-status{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 12px;font-size:13px;font-weight:650}
+#sn-harmony-plan .sn-status-icons{display:flex;gap:6px;align-items:center}
+#sn-harmony-plan i,#sn-harmony-plan svg{width:20px;height:20px;flex:none}
+#sn-harmony-plan .sn-status i,#sn-harmony-plan .sn-status svg{width:15px;height:15px}
+#sn-harmony-plan button,#sn-harmony-plan input,#sn-harmony-plan textarea{font:inherit;color:inherit}
+#sn-harmony-plan button{border:0;background:none;cursor:inherit}
+#sn-harmony-plan button:active{opacity:.7}
+#sn-harmony-plan button:focus-visible,#sn-harmony-plan input:focus-visible,#sn-harmony-plan textarea:focus-visible{outline:2px solid var(--sn-accent);outline-offset:3px}
+#sn-harmony-plan .sn-scene{position:relative;min-height:650px;display:flex;flex-direction:column;padding:16px 22px 24px;gap:22px}
+#sn-harmony-plan h1,#sn-harmony-plan h2,#sn-harmony-plan h3,#sn-harmony-plan p{margin:0}
+#sn-harmony-plan .sn-eyebrow{font-size:11px;letter-spacing:2.5px;color:var(--sn-muted);font-weight:600;margin-bottom:7px}
+#sn-harmony-plan h1{font-size:30px;letter-spacing:-1.2px;line-height:1.3;font-weight:700}
+#sn-harmony-plan .sn-heading{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#sn-harmony-plan .sn-heading p{font-size:13px;color:var(--sn-muted);margin-top:7px}
+#sn-harmony-plan .sn-icon-button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--sn-paper);flex:none}
+#sn-harmony-plan .sn-search{display:flex;gap:9px;align-items:center;background:var(--sn-paper);border-radius:14px;padding:2px 14px;min-height:46px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-search input{font-size:14px;border:0;min-width:0;width:100%;background:none;outline:none;min-height:44px}
+#sn-harmony-plan .sn-search input::placeholder{color:var(--sn-muted)}
+#sn-harmony-plan .sn-meta{display:flex;align-items:center;justify-content:space-between;color:var(--sn-muted);font-size:12px;gap:10px}
+#sn-harmony-plan .sn-section-label{font-weight:600;color:var(--sn-ink);font-size:14px}
+#sn-harmony-plan .sn-meta button{display:flex;gap:6px;align-items:center;min-height:32px}
+#sn-harmony-plan .sn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#sn-harmony-plan .sn-note{padding:18px 16px;border-radius:var(--sn-radius);text-align:left;background:var(--sn-paper);display:flex;flex-direction:column;gap:12px;min-width:0;min-height:176px;width:100%}
+#sn-harmony-plan .sn-note:nth-child(3n+1){background:var(--sn-soft)}
+#sn-harmony-plan .sn-note:nth-child(3n+2){background:var(--sn-yellow)}
+#sn-harmony-plan .sn-note:nth-child(4){background:var(--sn-pink)}
+#sn-harmony-plan .sn-note h3{font-size:16px;line-height:1.6;font-weight:650;overflow-wrap:anywhere}
+#sn-harmony-plan .sn-note p{font-size:13px;color:var(--sn-muted);line-height:1.85;white-space:pre-line;overflow-wrap:anywhere}
+#sn-harmony-plan .sn-note small{font-size:11px;color:var(--sn-muted);margin-top:auto;display:flex;align-items:center;gap:6px}
+#sn-harmony-plan .sn-note small i,#sn-harmony-plan .sn-note small svg{width:13px;height:13px}
+#sn-harmony-plan .sn-grid.sn-list{grid-template-columns:1fr;gap:0;background:var(--sn-paper);border-radius:var(--sn-radius);padding:0 18px}
+#sn-harmony-plan .sn-list .sn-note{border-radius:0;background:none;padding:18px 0;min-height:0;border-bottom:1px solid var(--sn-line);gap:6px}
+#sn-harmony-plan .sn-list .sn-note:last-child{border-bottom:0}
+#sn-harmony-plan .sn-list .sn-note p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sn-harmony-plan .sn-list .sn-note small{font-size:11px}
+#sn-harmony-plan .sn-fab{align-self:flex-end;display:flex;align-items:center;gap:8px;background:var(--sn-accent);color:var(--sn-on-accent);border-radius:18px;min-height:52px;padding:0 20px;margin-top:auto;font-size:14px;font-weight:600}
+#sn-harmony-plan .sn-bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:9px 10px 10px;background:var(--sn-paper);border-top:1px solid var(--sn-line)}
+#sn-harmony-plan .sn-bottom button{min-height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-bottom .sn-tab-icon{width:52px;height:29px;border-radius:14px;display:flex;justify-content:center;align-items:center}
+#sn-harmony-plan .sn-bottom button[aria-current="page"]{color:var(--sn-accent);font-weight:650}
+#sn-harmony-plan .sn-bottom button[aria-current="page"] .sn-tab-icon{background:var(--sn-soft)}
+#sn-harmony-plan .sn-nav-shell{background:var(--sn-paper);padding-bottom:10px}
+#sn-harmony-plan .sn-gesture-region{background:var(--sn-bg);padding:8px 0 10px}
+#sn-harmony-plan .sn-homebar{display:block;width:100px;height:4px;border-radius:3px;background:var(--sn-ink);opacity:.65;margin:8px auto 0}
+#sn-harmony-plan .sn-pillrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#sn-harmony-plan .sn-pill{min-height:38px;border-radius:12px;padding:6px 15px;font-size:13px;color:var(--sn-muted);background:var(--sn-paper)}
+#sn-harmony-plan .sn-pill[aria-pressed="true"]{background:var(--sn-ink);color:var(--sn-bg)}
+#sn-harmony-plan .sn-task-card{background:var(--sn-paper);padding:20px;border-radius:var(--sn-radius);display:flex;flex-direction:column;gap:16px;width:100%;text-align:left}
+#sn-harmony-plan .sn-task-card h3{font-size:18px;letter-spacing:-.5px}
+#sn-harmony-plan .sn-task-card .sn-meta{margin-top:5px}
+#sn-harmony-plan .sn-progress{height:4px;border-radius:4px;background:var(--sn-soft);overflow:hidden}
+#sn-harmony-plan .sn-progress span{display:block;height:100%;background:var(--sn-accent);border-radius:4px}
+#sn-harmony-plan .sn-task-preview{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-task-preview i,#sn-harmony-plan .sn-task-preview svg{width:16px;height:16px}
+#sn-harmony-plan .sn-group{background:var(--sn-paper);border-radius:var(--sn-radius);overflow:hidden}
+#sn-harmony-plan .sn-setting{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:17px 16px;min-height:62px;font-size:14px}
+#sn-harmony-plan .sn-setting+.sn-setting{border-top:1px solid var(--sn-line)}
+#sn-harmony-plan .sn-setting>span:nth-child(2){flex:1}
+#sn-harmony-plan .sn-setting small{font-size:12px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-setting>i,#sn-harmony-plan .sn-setting>svg{width:18px;height:18px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-profile{background:var(--sn-soft);border-radius:var(--sn-radius);padding:20px;display:flex;gap:14px;align-items:center;min-height:96px}
+#sn-harmony-plan .sn-profile-icon{width:46px;height:46px;border-radius:16px;background:var(--sn-paper);display:flex;align-items:center;justify-content:center;color:var(--sn-accent)}
+#sn-harmony-plan .sn-profile h3{font-size:16px;margin-bottom:4px}
+#sn-harmony-plan .sn-profile p{font-size:12px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-editor-title{display:flex;gap:8px;align-items:center}
+#sn-harmony-plan .sn-editor-title>span{flex:1;font-size:13px;color:var(--sn-muted);text-align:center}
+#sn-harmony-plan .sn-text-button{min-height:44px;min-width:44px;color:var(--sn-accent);font-weight:600;font-size:14px}
+#sn-harmony-plan .sn-editor-input{background:none;border:none;outline:none;width:100%;font-size:26px;line-height:1.4;font-weight:650;padding:0;min-height:60px}
+#sn-harmony-plan .sn-editor-body{background:none;border:0;width:100%;resize:vertical;font-size:16px;line-height:2;color:var(--sn-ink);min-height:335px;outline:none;padding:0;font-family:inherit}
+#sn-harmony-plan .sn-editor-input::placeholder,#sn-harmony-plan .sn-editor-body::placeholder{color:var(--sn-muted)}
+#sn-harmony-plan .sn-editor-tools{display:flex;gap:12px;align-items:center;padding-top:16px;border-top:1px solid var(--sn-line);margin-top:auto}
+#sn-harmony-plan .sn-editor-tools>span{flex:1;font-size:12px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-check{display:flex;align-items:flex-start;gap:12px;min-height:54px;padding:12px 0;border-bottom:1px solid var(--sn-line)}
+#sn-harmony-plan .sn-check input{accent-color:var(--sn-accent);width:20px;height:20px;margin-top:2px;flex:none}
+#sn-harmony-plan .sn-check span{font-size:15px;line-height:1.7}
+#sn-harmony-plan .sn-check:has(input:checked)>span{text-decoration:line-through;color:var(--sn-muted)}
+#sn-harmony-plan .sn-check.sn-child{margin-left:32px}
+#sn-harmony-plan .sn-add-task{display:flex;align-items:center;gap:10px;min-height:48px;font-size:14px;color:var(--sn-accent)}
+#sn-harmony-plan .sn-empty{padding:50px 12px;text-align:center;color:var(--sn-muted);font-size:14px}
+#sn-harmony-plan .sn-label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--sn-muted)}
+#sn-harmony-plan .sn-field{width:100%;min-height:48px;background:var(--sn-paper);border:1px solid var(--sn-line);border-radius:12px;padding:10px 12px;font-size:15px}
+#sn-harmony-plan .sn-submit{min-height:48px;width:100%;border-radius:14px;background:var(--sn-accent);color:var(--sn-on-accent);font-weight:600;font-size:15px}
+#sn-harmony-plan .sn-tip{font-size:12px;color:var(--sn-muted);line-height:1.8}
+#sn-harmony-plan .sn-menu{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:var(--sn-paper);border-radius:14px;border:1px solid var(--sn-line)}
+#sn-harmony-plan .sn-menu button{min-height:44px;font-size:13px;padding:0 12px;color:var(--sn-accent)}
+#sn-harmony-plan .sn-toast{font-size:12px;color:var(--sn-accent);min-height:18px}
+#sn-harmony-plan .sn-quiet h1{font-size:26px}
+#sn-harmony-plan .sn-quiet .sn-note{background:none}
+#sn-harmony-plan .sn-quiet .sn-eyebrow{display:none}
+@media(max-width:380px){#sn-harmony-plan .sn-stage{padding-inline:0}#sn-harmony-plan .sn-phone{border-radius:24px}#sn-harmony-plan .sn-scene{padding-inline:16px}#sn-harmony-plan .sn-note{padding:14px 12px}#sn-harmony-plan h1{font-size:28px}}
+@media(prefers-reduced-motion:no-preference){#sn-harmony-plan button{transition:background-color .15s,color .15s,opacity .15s}}
+</style>
+<div id="sn-harmony-plan">
+  <div class="viz-carousel viz-dotted-background" aria-label="StickyNote 鸿蒙设计方向" data-previous-label="上一方案" data-next-label="下一方案">
+    <section data-variant="纸感卡片" aria-label="纸感卡片设计"><div class="sn-stage"><div id="sn-paper-phone" class="sn-phone" aria-label="StickyNote 纸感卡片交互预览"></div></div></section>
+    <section data-variant="极简列表" aria-label="极简列表设计" hidden><div class="sn-stage"><div id="sn-list-phone" class="sn-phone sn-quiet" aria-label="StickyNote 极简列表交互预览"></div></div></section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('sn-harmony-plan');
+  const saved = window.openai?.widgetState;
+  const settings = { radius: 8, dark: true };
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nav = [['notes','便签','notebook-pen'],['tasks','清单','list-checks'],['archive','归档','archive'],['settings','设置','settings-2']];
+  const samples = [
+    {id:1,title:'周末的小计划',text:'逛一逛花市\n给书桌添一点绿色\n找一家安静的咖啡馆',date:'今天 09:18',pinned:true},
+    {id:2,title:'一闪而过的灵感',text:'把平凡的小事记下来，\n日子就有了自己的形状。',date:'今天 08:42'},
+    {id:3,title:'下次想读的书',text:'《也许你该找个人聊聊》\n《山茶文具店》',date:'昨天',pinned:false},
+    {id:4,title:'关于新的一周',text:'少一点匆忙\n多一点专注\n留一点时间给自己',date:'11 月 27 日'}
+  ];
+  function createPhone(phone, compact) {
+    const state = { page:'notes', query:'', archiveKind:'notes', note:null, menu:false, notice:'', notes:JSON.parse(JSON.stringify(samples)), taskDone:[true,true,false,false], archivedNotes:[], archivedTasks:false, mode:'深色', grid:!compact };
+    if (saved?.privateContent?.page && nav.some(item => item[0] === saved.privateContent.page)) state.page = saved.privateContent.page;
+    const button = (action, label, classes='', extra='') => `<button type="button" class="${classes} cursor-interaction" data-action="${action}" ${extra}>${label}</button>`;
+    const top = (title,sub,action='layout-grid') => `<div class="sn-heading"><div><div class="sn-eyebrow">STICKYNOTE</div><h1>${title}</h1><p>${sub}</p></div>${action?button('layout',icon(action),'sn-icon-button','aria-label="切换卡片和列表视图"'):''}</div>`;
+    function noteCards(notes) {
+      const filtered = notes.filter(n => (n.title+n.text).includes(state.query));
+      return filtered.length ? `<div class="sn-grid ${state.grid?'':'sn-list'}">${filtered.map(n=>button('note:'+n.id,`<h3>${esc(n.title||'未命名便签')}</h3><p>${esc(n.text)}</p><small>${n.pinned?icon('pin'):''}${esc(n.date)}</small>`,'sn-note')).join('')}</div>` : '<div class="sn-empty">没有找到便签</div>';
+    }
+    function taskCard(title, detail, done, total, action='task-detail') {
+      return button(action,`<div><h3>${title}</h3><div class="sn-meta"><span>${detail}</span><span>${done} / ${total}</span></div></div><div class="sn-progress"><span style="width:${done/total*100}%"></span></div><div class="sn-task-preview">${icon('square')}<span>整理下周的工作计划</span></div>`,'sn-task-card');
+    }
+    function settingRow(action, glyph, title, value) {
+      return button(action,`${icon(glyph)}<span>${title}</span><small>${value}</small>${icon('chevron-right')}`,'sn-setting');
+    }
+    function render() {
+      let content='', footer=true;
+      if (state.page==='notes') {
+        content=top('把想法，留下来。',`${state.notes.length} 张便签 · 一点一滴，慢慢收集`, state.grid?'list':'layout-grid')+
+          `<label class="sn-search">${icon('search')}<input data-search aria-label="搜索便签" placeholder="搜索一点想法…" value="${esc(state.query)}"></label><div class="sn-meta"><span class="sn-section-label">全部便签</span><span>最近创建</span></div><div data-cards>${noteCards(state.notes)}</div>`+
+          button('new-note',icon('plus')+'写一张便签','sn-fab');
+      } else if (state.page==='tasks') {
+        const done=state.taskDone.filter(Boolean).length;
+        content=top('让计划，有条不紊。','把大事拆小，一步一步完成。',null)+`<div class="sn-meta"><span class="sn-section-label">我的清单</span><span>2 个清单</span></div>`+
+          taskCard('本周工作','从容开始新的一周',done,4)+taskCard('生活里的小事','给自己留一点时间',1,3,'life-detail')+button('new-task',icon('plus')+'新建清单','sn-fab');
+      } else if (state.page==='archive') {
+        content=top('暂时收起，安心保留。','需要的时候，随时找回。',null)+`<div class="sn-pillrow">${button('archive-notes','便签','sn-pill',`aria-pressed="${state.archiveKind==='notes'}"`)}${button('archive-tasks','清单','sn-pill',`aria-pressed="${state.archiveKind==='tasks'}"`)}</div>`;
+        if(state.archiveKind==='notes') {
+          const archiveSample={id:9,title:'秋天的散步路线',text:'沿着河岸慢慢走，\n路过那家旧书店。',date:'11 月 20 日'};
+          content+=noteCards([archiveSample,...state.archivedNotes]);
+        } else content+=taskCard('上个月的阅读计划','已归档 · 所有任务可见',3,3,'archive-task');
+        content+='<p class="sn-tip">归档保留全部内容，恢复后继续编辑。</p>';
+      } else if (state.page==='settings') {
+        content=`<div><div class="sn-eyebrow">STICKYNOTE</div><h1>按你的习惯。</h1></div>`+
+          `<div class="sn-profile"><div class="sn-profile-icon">${icon('cloud')}</div><div><h3>让灵感，在设备间流动</h3><p>连接服务器，同步便签与清单</p></div></div>`+
+          `<div><div class="sn-meta" style="margin-bottom:10px">外观与使用</div><div class="sn-group">${settingRow('theme','sun-moon','外观主题',state.mode)}${settingRow('appearance','palette','新建默认外观','跟随当前样式')}</div></div>`+
+          `<div><div class="sn-meta" style="margin-bottom:10px">账号与数据</div><div class="sn-group">${settingRow('sync','refresh-cw','服务器同步','未连接')}${settingRow('backup','archive-restore','同步备份','查看与恢复')}</div></div>`+
+          `<div class="sn-group">${settingRow('about','info','关于 StickyNote','1.0.0')}</div><p class="sn-tip" style="text-align:center">小小的记录，让每一天更清楚。</p>`;
+      } else if (state.page==='note-editor' || state.page==='archive-note') {
+        footer=false;
+        const n=state.note, archived=state.page==='archive-note';
+        content=`<div class="sn-editor-title">${button('back',icon('chevron-left'),'sn-icon-button','aria-label="返回便签列表"')}<span>${archived?'归档便签':'编辑便签'}</span>${archived?button('restore','恢复','sn-text-button'):button('save','保存','sn-text-button')}</div>`+
+          `<input class="sn-editor-input" data-title aria-label="便签标题" placeholder="标题" value="${esc(n.title)}" ${archived?'readonly':''}><div class="sn-meta"><span>${esc(n.date)}</span><span>便签</span></div><textarea class="sn-editor-body" data-body aria-label="便签正文" placeholder="写下此刻的想法…" ${archived?'readonly':''}>${esc(n.text)}</textarea>`+
+          `<div class="sn-editor-tools"><span>保持简单，随手记录</span>${button('note-menu',icon('ellipsis'),'sn-icon-button','aria-label="更多操作"')}</div>`+
+          (state.menu?`<div class="sn-menu">${button('pin',n.pinned?'取消置顶':'置顶')}${button('archive-note','归档')}${button('delete-note','删除')}</div>`:'');
+      } else if (state.page==='task-detail') {
+        footer=false;
+        const labels=['确认本周的三个重点','读完一篇专业文章','整理下周的工作计划','准备周五分享的提纲'];
+        const done=state.taskDone.filter(Boolean).length;
+        content=`<div class="sn-editor-title">${button('back',icon('chevron-left'),'sn-icon-button','aria-label="返回清单列表"')}<span>任务清单</span>${button('task-save','完成','sn-text-button')}</div><h1>${esc(state.taskTitle||'本周工作')}</h1><div class="sn-meta"><span>每完成一步，都值得记下</span><span data-count>${done} / 4</span></div><div class="sn-progress"><span data-progress style="width:${done*25}%"></span></div>`+
+          `<div><div class="sn-meta" style="margin-bottom:8px"><span class="sn-section-label">周一</span><span>今日</span></div>${labels.map((label,i)=>`<label class="sn-check ${i===3?'sn-child':''}"><input type="checkbox" data-check="${i}" ${state.taskDone[i]?'checked':''}><span>${label}</span></label>`).join('')}${button('add-task',icon('plus')+'添加任务','sn-add-task')}</div>`+
+          `<div class="sn-menu" ${state.menu?'':'hidden'}><label class="sn-label" style="width:100%">任务内容<input class="sn-field" data-new-task placeholder="输入新任务"></label>${button('add-task-confirm','添加任务')}</div>`+
+          `<p class="sn-tip">子任务缩进显示；删除、归档和模板收进更多菜单。</p>`;
+      } else if (state.page==='sync') {
+        footer=false;
+        content=`<div class="sn-editor-title">${button('back',icon('chevron-left'),'sn-icon-button','aria-label="返回设置"')}<span>服务器同步</span><span></span></div><div><h1>连接你的记录。</h1><p class="sn-tip" style="margin-top:12px">先连接服务器，再选择同步。登录不会自动上传。</p></div><label class="sn-label">服务器地址<input class="sn-field" placeholder="https://sync.example.com" inputmode="url"></label><label class="sn-label">连接密钥<input class="sn-field" type="password" placeholder="服务器提供的连接密钥"></label><div class="sn-group">${settingRow('login-demo','user-round','账号登录','登录 / 注册')}</div>${button('sync-demo','立即同步','sn-submit')}<p class="sn-tip">同步前备份本机内容。出现冲突时，由你选择保留哪份数据。</p>`;
+      } else {
+        footer=false;
+        const title=state.page==='backup'?'同步备份':state.page==='appearance'?'默认外观':'关于 StickyNote';
+        content=`<div class="sn-editor-title">${button('back',icon('chevron-left'),'sn-icon-button','aria-label="返回设置"')}<span>${title}</span><span></span></div><h1>${title}</h1>`;
+        if(state.page==='appearance') content+=`<p class="sn-tip">新建便签使用纸感卡片，保留已创建内容的独立样式。</p><div class="sn-group">${settingRow('paper-color','palette','纸张颜色','柔和绿色')}${settingRow('font-size','type','正文字号','16')}</div>`;
+        else if(state.page==='backup') content+=`<div class="sn-group">${settingRow('restore-demo','archive-restore','同步前的本机内容','今天 09:18')}</div><p class="sn-tip">方案中的备份恢复入口，尚需在正式应用接入。</p>`;
+        else content+=`<div class="sn-profile"><div class="sn-profile-icon">${icon('notebook-pen')}</div><div><h3>StickyNote</h3><p>记录一点想法，安排一点日常。</p></div></div>`;
+      }
+      phone.innerHTML=`<div class="sn-status"><span>9:41</span><div class="sn-status-icons">${icon('signal')}${icon('wifi')}${icon('battery-full')}</div></div><main class="sn-scene">${content}<div class="sn-toast" role="status" aria-live="polite">${esc(state.notice)}</div></main>`+
+        (footer?`<footer class="sn-nav-shell"><nav class="sn-bottom" aria-label="应用底部导航">${nav.map(([id,label,glyph])=>button(id,`<span class="sn-tab-icon">${icon(glyph)}</span><span>${label}</span>`,'',state.page===id?'aria-current="page"':'')).join('')}</nav><span class="sn-homebar" aria-hidden="true"></span></footer>`:'<div class="sn-gesture-region"><span class="sn-homebar" aria-hidden="true"></span></div>');
+      globalThis.lucide?.createIcons({attrs:{width:20,height:20}});
+    }
+    function remember() {
+      window.openai?.setWidgetState?.({modelContent:{design:compact?'极简列表':'纸感卡片',page:state.page},privateContent:{page:state.page}})?.catch(()=>{});
+    }
+    phone.addEventListener('input',event=>{
+      if(event.target.matches('[data-search]')) { state.query=event.target.value; phone.querySelector('[data-cards]').innerHTML=noteCards(state.notes); globalThis.lucide?.createIcons(); }
+    });
+    phone.addEventListener('change',event=>{
+      if(event.target.matches('[data-check]')) { state.taskDone[+event.target.dataset.check]=event.target.checked; const done=state.taskDone.filter(Boolean).length; phone.querySelector('[data-count]').textContent=done+' / 4'; phone.querySelector('[data-progress]').style.width=done*25+'%'; }
+    });
+    phone.addEventListener('click',event=>{
+      const action=event.target.closest('[data-action]')?.dataset.action;
+      if(!action)return;
+      state.notice='';
+      if(nav.some(item=>item[0]===action)){state.page=action;state.query='';}
+      else if(action==='layout'){state.grid=!state.grid;}
+      else if(action.startsWith('note:')) { const id=+action.split(':')[1]; state.note=state.notes.find(n=>n.id===id)||state.archivedNotes.find(n=>n.id===id)||{id:9,title:'秋天的散步路线',text:'沿着河岸慢慢走，\n路过那家旧书店。',date:'11 月 20 日'};state.returnPage=state.page;state.page=state.page==='archive'?'archive-note':'note-editor';state.menu=false; }
+      else if(action==='new-note'){state.note={id:Date.now(),title:'',text:'',date:'刚刚'};state.returnPage='notes';state.page='note-editor';state.menu=false;}
+      else if(action==='save'){state.note.title=phone.querySelector('[data-title]').value;state.note.text=phone.querySelector('[data-body]').value;if(!state.notes.some(n=>n.id===state.note.id))state.notes.unshift(state.note);state.page='notes';state.notice='已保存此预览中的便签';}
+      else if(action==='back'){if(state.page==='note-editor'&&((phone.querySelector('[data-title]').value!==state.note.title)||(phone.querySelector('[data-body]').value!==state.note.text))){state.note.title=phone.querySelector('[data-title]').value;state.note.text=phone.querySelector('[data-body]').value;state.notice='预览保留了当前草稿';}state.page=state.page==='note-editor'||state.page==='archive-note'?(state.returnPage||'notes'):state.page==='task-detail'?'tasks':'settings';}
+      else if(action==='note-menu'){state.note.title=phone.querySelector('[data-title]').value;state.note.text=phone.querySelector('[data-body]').value;state.menu=!state.menu;}
+      else if(action==='pin'){state.note.pinned=!state.note.pinned;state.menu=false;}
+      else if(action==='archive-note'){state.archivedNotes.push(state.note);state.notes=state.notes.filter(n=>n.id!==state.note.id);state.page='notes';state.notice='便签已归档';}
+      else if(action==='delete-note'){state.notes=state.notes.filter(n=>n.id!==state.note.id);state.page='notes';state.notice='已从此预览移除';}
+      else if(action==='restore'){state.notes.unshift({...state.note,id:Date.now()});state.archivedNotes=state.archivedNotes.filter(n=>n.id!==state.note.id);state.page='notes';state.notice='便签已恢复';}
+      else if(action==='archive-notes'||action==='archive-tasks'){state.archiveKind=action==='archive-notes'?'notes':'tasks';}
+      else if(['task-detail','life-detail','archive-task','new-task'].includes(action)){state.taskTitle=action==='life-detail'?'生活里的小事':action==='new-task'?'新的计划':'本周工作';state.page='task-detail';state.menu=false;}
+      else if(action==='task-save'){state.page='tasks';state.notice='任务状态已更新';}
+      else if(action==='add-task'){state.menu=!state.menu;}
+      else if(action==='add-task-confirm'){state.menu=false;state.notice='正式方案中，新任务就地插入并获得编辑焦点';}
+      else if(action==='theme'){state.mode=state.mode==='跟随系统'?'深色':state.mode==='深色'?'浅色':'跟随系统';phone.style.colorScheme=state.mode==='深色'?'dark':state.mode==='浅色'?'light':'light dark';}
+      else if(['sync','backup','appearance','about'].includes(action)){state.page=action;}
+      else if(action==='sync-demo'){state.notice='同步交互示意，预览不连接真实服务器';}
+      else if(action==='login-demo'){state.notice='账号登录将打开独立页面，支持注册与退出';}
+      else if(action==='restore-demo'){state.notice='恢复前先展示备份时间、内容数量和替换确认';}
+      else if(action==='paper-color'||action==='font-size'){state.notice='使用底部选择面板调整，修改后即时预览';}
+      render();remember();
+    });
+    render();
+    return state;
+  }
+  createPhone(root.querySelector('#sn-paper-phone'),false);
+  createPhone(root.querySelector('#sn-list-phone'),true);
+  if(globalThis.Tweak){
+    const tweak=new Tweak({container:root,onChange:()=>{root.querySelectorAll('.sn-phone').forEach(phone=>{phone.style.setProperty('--sn-radius',settings.radius+'px');phone.style.colorScheme=settings.dark?'dark':'light';});}});
+    tweak.addSlider(settings,'radius',{label:'卡片圆角',min:8,max:28,unit:'px'});
+    tweak.addToggle(settings,'dark',{label:'深色预览'});
+  }
+})();
+</script>

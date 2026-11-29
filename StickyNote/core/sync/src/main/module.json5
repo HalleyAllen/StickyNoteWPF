@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "core.sync",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

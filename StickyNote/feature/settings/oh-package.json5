@@ -1,0 +1,11 @@
+{
+  "name": "feature.settings",
+  "version": "1.0.0",
+  "main": "Index.ets",
+  "dependencies": {
+    "common.ui": "file:../../common/ui",
+    "core.sync": "file:../../core/sync",
+    "core.data": "file:../../core/data",
+    "common.util": "file:../../common/util"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "core.navigation",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

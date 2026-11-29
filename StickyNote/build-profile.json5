@@ -3,7 +3,6 @@
     "products": [
       {
         "name": "default",
-        "signingConfig": "default",
         "targetSdkVersion": "26.0.1",
         "compatibleSdkVersion": "26.0.0",
         "runtimeOS": "HarmonyOS",
@@ -25,6 +24,15 @@
     ]
   },
   "modules": [
+    { "name": "feature.tasks", "srcPath": "./feature/tasks" },
+    { "name": "feature.settings", "srcPath": "./feature/settings" },
+    { "name": "common.ui", "srcPath": "./common/ui" },
+    { "name": "common.util", "srcPath": "./common/util" },
+    { "name": "core.model", "srcPath": "./core/model" },
+    { "name": "core.data", "srcPath": "./core/data" },
+    { "name": "core.navigation", "srcPath": "./core/navigation" },
+    { "name": "core.sync", "srcPath": "./core/sync" },
+    { "name": "feature.notes", "srcPath": "./feature/notes" },
     {
       "name": "entry",
       "srcPath": "./entry",

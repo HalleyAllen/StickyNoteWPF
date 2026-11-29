@@ -1,0 +1,48 @@
+{
+  "color": [
+    {
+      "name": "sn_background",
+      "value": "#F6F6F2"
+    },
+    {
+      "name": "sn_surface",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "sn_text",
+      "value": "#263A30"
+    },
+    {
+      "name": "sn_secondary",
+      "value": "#66726B"
+    },
+    {
+      "name": "sn_accent",
+      "value": "#27664B"
+    },
+    {
+      "name": "sn_on_accent",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "sn_danger",
+      "value": "#A53C3C"
+    },
+    {
+      "name": "sn_soft",
+      "value": "#E7EFE5"
+    },
+    {
+      "name": "sn_paper_yellow",
+      "value": "#F3EDCF"
+    },
+    {
+      "name": "sn_paper_pink",
+      "value": "#F1E6DF"
+    },
+    {
+      "name": "sn_line",
+      "value": "#E5E9E2"
+    }
+  ]
+}

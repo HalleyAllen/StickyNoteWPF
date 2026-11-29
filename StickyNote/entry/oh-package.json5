@@ -5,6 +5,16 @@
   "main": "",
   "author": "",
   "license": "",
-  "dependencies": {}
+  "dependencies": {
+    "feature.tasks": "file:../feature/tasks",
+    "feature.settings": "file:../feature/settings",
+    "common.ui": "file:../common/ui",
+    "common.util": "file:../common/util",
+    "core.model": "file:../core/model",
+    "core.data": "file:../core/data",
+    "core.navigation": "file:../core/navigation",
+    "core.sync": "file:../core/sync",
+    "feature.notes": "file:../feature/notes"
+  }
 }
 

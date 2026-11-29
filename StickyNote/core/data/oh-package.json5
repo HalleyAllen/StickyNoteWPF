@@ -1,0 +1,9 @@
+{
+  "name": "core.data",
+  "version": "1.0.0",
+  "main": "Index.ets",
+  "dependencies": {
+    "core.model": "file:../model",
+    "common.util": "file:../../common/util"
+  }
+}

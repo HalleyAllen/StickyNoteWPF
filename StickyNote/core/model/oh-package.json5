@@ -1,0 +1,6 @@
+{
+  "name": "core.model",
+  "version": "1.0.0",
+  "main": "Index.ets",
+  "dependencies": {}
+}
