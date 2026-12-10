@@ -1,5 +1,6 @@
-import { Note, TaskList, SyncData, copySnapshot, validateSnapshot } from 'core.model';
+import { Note, TaskList, TaskItem, SyncData, copySnapshot, validateSnapshot } from 'core.model';
 import { SnapshotStore } from './SnapshotStore';
+import { Logger } from 'common.util';
 
 export class LocalSnapshot {
   revision: number;
@@ -107,6 +108,27 @@ export class NoteRepository {
     });
   }
 
+  setTaskDone(listId: string, taskId: string, done: boolean): Promise<void> {
+    // Change the latest queued snapshot instead of saving a potentially stale list from the overview.
+    return this.mutate((next: SyncData): void => {
+      const list = next.taskLists.find((item: TaskList) => item.id === listId);
+      if (!list) throw new Error('清单已不存在。');
+      if (list.isArchived || list.isLocked) throw new Error('清单当前为只读状态。');
+      const task = this.findTask(list.items, taskId);
+      if (!task) throw new Error('任务已不存在，请刷新清单。');
+      task.isDone = done;
+    });
+  }
+
+  private findTask(items: TaskItem[], id: string): TaskItem | undefined {
+    for (const item of items) {
+      if (item.id === id) return item;
+      const found = this.findTask(item.subItems, id);
+      if (found) return found;
+    }
+    return undefined;
+  }
+
   deleteTaskList(id: string): Promise<void> {
     return this.mutate((next: SyncData): void => {
       const list = next.taskLists.find((item: TaskList) => item.id === id);
@@ -148,6 +170,8 @@ export class NoteRepository {
 
   private mutate(change: (data: SyncData) => void): Promise<void> {
     const operation = this.queue.then(async (): Promise<void> => {
+      const log = Logger.begin('SnapshotMutation');
+      try {
       const next = copySnapshot(await this.load());
       change(next);
       validateSnapshot(next);
@@ -155,6 +179,8 @@ export class NoteRepository {
       // Failed writes must never advance the in-memory state.
       this.snapshot = next;
       this.revision++;
+      log.success();
+      } catch (error) { log.failure(error as Error); throw error as Error; }
     });
     this.queue = operation.catch((): void => {});
     return operation;

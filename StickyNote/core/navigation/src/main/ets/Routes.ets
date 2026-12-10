@@ -1,7 +1,8 @@
 export enum AppRoute {
   NoteEditor = 'NoteEditor',
   TaskEditor = 'TaskEditor',
-  ServerSync = 'ServerSync'
+  ServerSync = 'ServerSync',
+  PeerSync = 'PeerSync'
 }
 
 export class NoteEditorParams {

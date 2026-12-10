@@ -1,0 +1,237 @@
+<div id="sn-content-preview" class="viz-dotted-background">
+  <div class="sn-phone" aria-label="StickyNote 深色界面方案">
+    <div class="sn-status" aria-hidden="true"><span>9:41</span><div><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></div></div>
+    <main class="sn-main"></main>
+    <footer class="sn-bottom">
+      <nav aria-label="主导航"></nav>
+      <div class="sn-gesture" aria-hidden="true"><span></span></div>
+    </footer>
+    <div class="sn-message" role="status" aria-live="polite" hidden></div>
+    <div class="sn-modal" hidden></div>
+  </div>
+</div>
+<style>
+#sn-content-preview{padding:24px 0 20px;color-scheme:dark}
+#sn-content-preview .sn-phone{--sn-bg:#191C1E;--sn-surface:#25292C;--sn-elevated:#303539;--sn-text:#F1F0E9;--sn-muted:#B0B6B9;--sn-line:#3A4044;--sn-accent:#E6CD91;--sn-on-accent:#30291A;--sn-soft:#38372F;--sn-danger:#FFB4AB;--sn-pad:16px;--sn-body:14px;position:relative;width:100%;max-width:390px;min-height:842px;margin:auto;display:flex;flex-direction:column;container:sn-device / inline-size;background:var(--sn-bg);color:var(--sn-text);font-family:'HarmonyOS Sans SC','HarmonyOS Sans','PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-size:16px;line-height:1.5;border-radius:24px;overflow:hidden;box-shadow:0 10px 40px #00000024}
+#sn-content-preview *,#sn-content-preview *::before,#sn-content-preview *::after{box-sizing:border-box}
+#sn-content-preview [hidden]{display:none!important}
+#sn-content-preview button,#sn-content-preview input,#sn-content-preview textarea,#sn-content-preview select{font:inherit;color:inherit}
+#sn-content-preview button{border:0;background:none;padding:0;text-align:inherit;touch-action:manipulation}
+#sn-content-preview button:active{filter:brightness(.84)}
+#sn-content-preview button:disabled{opacity:.45}
+#sn-content-preview button:focus-visible,#sn-content-preview input:focus-visible,#sn-content-preview textarea:focus-visible,#sn-content-preview select:focus-visible{outline:2px solid var(--sn-accent);outline-offset:3px}
+#sn-content-preview svg,#sn-content-preview i[data-lucide]{width:22px;height:22px;flex-shrink:0;stroke-width:1.65}
+#sn-content-preview h1,#sn-content-preview h2,#sn-content-preview h3,#sn-content-preview p{margin:0}
+#sn-content-preview .sn-status{height:38px;padding:10px 24px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;flex-shrink:0}
+#sn-content-preview .sn-status>div{display:flex;gap:7px;align-items:center}
+#sn-content-preview .sn-status svg{width:17px;height:17px}
+#sn-content-preview .sn-main{display:flex;flex-direction:column;flex:1;min-width:0;padding:22px 20px 0}
+#sn-content-preview .sn-heading{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+#sn-content-preview .sn-heading>div{flex:1;min-width:0}
+#sn-content-preview h1{font-size:32px;line-height:1.2;letter-spacing:.5px;font-weight:600}
+#sn-content-preview .sn-subtitle{color:var(--sn-muted);font-size:13px;margin-top:8px}
+#sn-content-preview .sn-icon-button{width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0}
+#sn-content-preview .sn-toolbar{display:flex;gap:8px;align-items:center}
+#sn-content-preview .sn-search{display:flex;gap:10px;align-items:center;width:100%;min-height:46px;padding:0 14px;background:var(--sn-surface);border-radius:8px;color:var(--sn-muted)}
+#sn-content-preview .sn-search svg{width:19px;height:19px}
+#sn-content-preview .sn-search input{font-size:16px;width:100%;min-width:0;background:transparent;border:0;padding:10px 0;color:var(--sn-text)}
+#sn-content-preview input::placeholder,#sn-content-preview textarea::placeholder{color:var(--sn-muted);opacity:1}
+#sn-content-preview .sn-search input:focus-visible{outline-offset:0;outline:0}
+#sn-content-preview .sn-search:focus-within{outline:2px solid var(--sn-accent);outline-offset:2px}
+#sn-content-preview .sn-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 12px}
+#sn-content-preview .sn-section-heading h2{font-size:14px;font-weight:500}
+#sn-content-preview .sn-section-heading>span{color:var(--sn-muted);font-size:12px}
+#sn-content-preview .sn-expand-all{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px;border-radius:8px;background:var(--sn-surface);color:var(--sn-text);flex-shrink:0}
+#sn-content-preview .sn-expand-all[aria-expanded="true"]{background:var(--sn-soft);color:var(--sn-accent)}
+#sn-content-preview .sn-expand-all svg{width:20px;height:20px}
+#sn-content-preview .sn-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#sn-content-preview .sn-note-column{display:flex;flex-direction:column;gap:12px;min-width:0}
+#sn-content-preview .sn-note{width:100%;display:flex;flex-direction:column;align-items:stretch;padding:var(--sn-pad);border-radius:8px;background:var(--sn-surface);min-width:0;min-height:178px}
+#sn-content-preview .sn-note.is-paper{background:var(--sn-soft)}
+#sn-content-preview .sn-note h3{font-size:17px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+#sn-content-preview .sn-note p{margin:10px 0 20px;font-size:var(--sn-body);line-height:1.7;color:var(--sn-muted);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#sn-content-preview .sn-note time{font-size:12px;color:var(--sn-muted);margin-top:auto}
+#sn-content-preview .sn-notes.is-list{display:flex;flex-direction:column;gap:0}
+#sn-content-preview .sn-notes.is-list .sn-note{background:transparent;min-height:0;padding:18px 0;border-radius:0;border-bottom:1px solid var(--sn-line)}
+#sn-content-preview .sn-notes.is-list .sn-note:first-child{padding-top:4px}
+#sn-content-preview .sn-notes.is-list .sn-note p{margin:6px 0 8px;-webkit-line-clamp:2}
+#sn-content-preview .sn-action-area{display:flex;justify-content:flex-end;margin-top:auto;padding:28px 0 22px}
+#sn-content-preview .sn-primary{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--sn-accent);color:var(--sn-on-accent);min-height:50px;padding:12px 18px;border-radius:8px;font-size:15px;font-weight:600}
+#sn-content-preview .sn-secondary{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--sn-surface);min-height:48px;padding:12px 16px;border-radius:8px;font-size:15px}
+#sn-content-preview .sn-bottom{margin-top:auto;background:var(--sn-surface);flex-shrink:0}
+#sn-content-preview .sn-bottom nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 10px 0}
+#sn-content-preview .sn-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;color:var(--sn-muted);font-size:12px}
+#sn-content-preview .sn-tab .sn-tab-icon{display:flex;align-items:center;justify-content:center;width:48px;height:30px;border-radius:16px}
+#sn-content-preview .sn-tab[aria-current="page"]{color:var(--sn-accent);font-weight:500}
+#sn-content-preview .sn-tab[aria-current="page"] .sn-tab-icon{background:var(--sn-soft)}
+#sn-content-preview .sn-gesture{height:25px;display:flex;align-items:center;justify-content:center;background:inherit}
+#sn-content-preview .sn-gesture span{width:100px;height:4px;border-radius:4px;background:var(--sn-muted)}
+#sn-content-preview .sn-bottom.is-detail{background:var(--sn-bg)}
+#sn-content-preview .sn-detail-bar{display:flex;align-items:center;gap:8px;margin:-8px -8px 28px;min-height:44px}
+#sn-content-preview .sn-detail-bar .sn-detail-title{flex:1;color:var(--sn-muted);font-size:14px;text-align:center}
+#sn-content-preview .sn-text-button{color:var(--sn-accent);padding:10px 8px;min-height:44px;font-size:15px;white-space:nowrap}
+#sn-content-preview .sn-editor-title{padding:0;margin:0 0 14px;width:100%;font-size:26px;font-weight:600;line-height:1.5;background:transparent;border:0}
+#sn-content-preview .sn-editor-date{font-size:12px;color:var(--sn-muted);margin-bottom:24px}
+#sn-content-preview .sn-editor-body{padding:0;min-height:390px;flex:1;width:100%;resize:vertical;background:transparent;border:0;font-size:17px;line-height:1.9}
+#sn-content-preview .sn-read-only{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#sn-content-preview .sn-empty{padding:70px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;color:var(--sn-muted)}
+#sn-content-preview .sn-empty h2{color:var(--sn-text);font-size:18px;font-weight:500}
+#sn-content-preview .sn-empty p{font-size:14px}
+#sn-content-preview .sn-segment{display:flex;padding:4px;border-radius:8px;background:var(--sn-surface);gap:4px;margin-bottom:0}
+#sn-content-preview .sn-segment button{flex:1;min-height:40px;text-align:center;border-radius:6px;font-size:14px;color:var(--sn-muted)}
+#sn-content-preview .sn-segment button[aria-pressed="true"]{background:var(--sn-elevated);color:var(--sn-text);font-weight:500}
+#sn-content-preview .sn-task-list{display:flex;flex-direction:column;gap:12px}
+#sn-content-preview .sn-task-group{background:var(--sn-surface);border-radius:8px;overflow:hidden}
+#sn-content-preview .sn-inline-tasks{padding:0 18px 10px}
+#sn-content-preview .sn-inline-tasks .sn-check-row{min-height:52px;font-size:15px}
+#sn-content-preview .sn-inline-tasks .sn-check-row:last-child{border-bottom:0}
+#sn-content-preview .sn-inline-empty{padding:4px 0 12px;color:var(--sn-muted);font-size:14px}
+#sn-content-preview .sn-task-summary{padding:18px;background:var(--sn-surface);border-radius:8px;display:flex;align-items:center;gap:14px;width:100%}
+#sn-content-preview .sn-task-summary>div{flex:1;min-width:0}
+#sn-content-preview .sn-task-summary h2{font-size:17px;font-weight:500}
+#sn-content-preview .sn-task-summary p{font-size:13px;color:var(--sn-muted);margin-top:8px;overflow-wrap:anywhere}
+#sn-content-preview .sn-task-summary>span{font-size:13px;white-space:nowrap;color:var(--sn-muted)}
+#sn-content-preview .sn-progress{display:block;height:3px;border-radius:4px;background:var(--sn-line);margin-top:16px;overflow:hidden}
+#sn-content-preview .sn-progress span{display:block;height:100%;background:var(--sn-accent)}
+#sn-content-preview .sn-check-row{display:flex;gap:12px;align-items:center;min-height:60px;border-bottom:1px solid var(--sn-line);font-size:16px}
+#sn-content-preview .sn-check-row input{accent-color:var(--sn-accent);width:20px;height:20px;flex-shrink:0;margin:12px 0}
+#sn-content-preview .sn-check-row span{padding:12px 0;overflow-wrap:anywhere}
+#sn-content-preview .sn-check-row:has(input:checked) span{text-decoration:line-through;color:var(--sn-muted)}
+#sn-content-preview .sn-group-label{color:var(--sn-muted);font-size:13px;font-weight:500;margin:26px 0 10px}
+#sn-content-preview .sn-settings-group{background:var(--sn-surface);border-radius:8px;padding:0 16px}
+#sn-content-preview .sn-setting{display:flex;align-items:center;gap:12px;min-height:66px;width:100%;text-align:left}
+#sn-content-preview .sn-setting>span:first-of-type{flex:1}
+#sn-content-preview .sn-setting>svg:last-child{width:16px;height:16px;color:var(--sn-muted)}
+#sn-content-preview .sn-setting small{font-size:13px;color:var(--sn-muted)}
+#sn-content-preview .sn-connection{display:flex;align-items:center;gap:14px;width:100%;background:var(--sn-surface);border-radius:8px;padding:20px 16px}
+#sn-content-preview .sn-connection>.sn-cloud{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:8px;background:var(--sn-soft);color:var(--sn-accent);flex-shrink:0}
+#sn-content-preview .sn-connection>div:nth-child(2){flex:1;min-width:0}
+#sn-content-preview .sn-connection h2{font-size:17px;font-weight:500}
+#sn-content-preview .sn-connection p{font-size:13px;color:var(--sn-muted);margin-top:5px}
+#sn-content-preview .sn-connection>svg{width:16px;color:var(--sn-muted)}
+#sn-content-preview .sn-caption{font-size:13px;color:var(--sn-muted);line-height:1.8;margin-top:12px}
+#sn-content-preview .sn-field{display:flex;flex-direction:column;gap:8px;margin-top:18px;font-size:14px;color:var(--sn-muted)}
+#sn-content-preview .sn-field input,#sn-content-preview .sn-field select{background:var(--sn-surface);border:0;border-radius:8px;min-height:48px;padding:12px 14px;font-size:16px;color:var(--sn-text);width:100%;min-width:0}
+#sn-content-preview .sn-form-actions{display:flex;gap:12px;margin-top:24px}
+#sn-content-preview .sn-form-actions>*{flex:1}
+#sn-content-preview .sn-message{position:absolute;bottom:112px;left:20px;right:20px;background:var(--sn-elevated);padding:13px 16px;border-radius:8px;font-size:14px;box-shadow:0 4px 24px #0004;z-index:5}
+#sn-content-preview .sn-modal{position:absolute;inset:0;background:#0009;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px}
+#sn-content-preview .sn-dialog{width:100%;background:var(--sn-elevated);border-radius:16px;padding:24px}
+#sn-content-preview .sn-dialog h2{font-size:20px;font-weight:600;margin-bottom:12px}
+#sn-content-preview .sn-dialog p{color:var(--sn-muted);font-size:14px;margin-bottom:20px}
+#sn-content-preview .sn-dialog button{width:100%;margin-top:10px}
+#sn-content-preview .sn-danger{color:var(--sn-danger)}
+@container sn-device (max-width:359px){#sn-content-preview .sn-main{padding-left:16px;padding-right:16px}#sn-content-preview .sn-notes{gap:10px}#sn-content-preview .sn-note{padding:14px}#sn-content-preview .sn-note h3{font-size:16px}#sn-content-preview .sn-note p{-webkit-line-clamp:3}#sn-content-preview .sn-setting{gap:8px}#sn-content-preview .sn-setting small{font-size:12px}}
+@container sn-device (max-width:339px){#sn-content-preview .sn-notes{grid-template-columns:minmax(0,1fr)}#sn-content-preview .sn-note{min-height:0}#sn-content-preview .sn-note p{margin:6px 0 12px;-webkit-line-clamp:2}}
+@media(prefers-reduced-motion:no-preference){#sn-content-preview button{transition:filter 100ms ease}#sn-content-preview .sn-check-row span{transition:color 100ms ease}}
+</style>
+<script>
+(()=>{
+  const root=document.getElementById('sn-content-preview');
+  const phone=root.querySelector('.sn-phone'),main=root.querySelector('main'),bottom=root.querySelector('.sn-bottom'),nav=root.querySelector('nav'),modal=root.querySelector('.sn-modal'),message=root.querySelector('.sn-message');
+  const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const notes=[
+    {id:'n1',title:'周末采购',text:'燕麦、鸡蛋、牛奶\n花盆和一袋营养土',date:'12 月 5 日',paper:true,archived:false},
+    {id:'n2',title:'同步前的备忘',text:'更新电脑端便签后，在设置里先下载一次。',date:'12 月 4 日',archived:false},
+    {id:'n3',title:'想读的书',text:'《树上的男爵》\n《看不见的城市》',date:'12 月 3 日',archived:false},
+    {id:'n4',title:'小屋改造',text:'桌面留空，只放台灯和笔记本。\n先从收纳开始。',date:'12 月 1 日',archived:false},
+    {id:'n5',title:'上次旅行的住址',text:'沿河边的小路走，第二个路口右转。',date:'11 月 16 日',archived:true}
+  ];
+  const lists=[
+    {id:'t1',title:'今天',archived:false,items:[{text:'整理桌面',done:true},{text:'给绿植浇水',done:true},{text:'整理这一周的便签',done:false},{text:'给电脑上的便签做同步',done:false},{text:'睡前读二十页书',done:false}]},
+    {id:'t2',title:'搬家准备',archived:false,items:[{text:'量一下书桌尺寸',done:true},{text:'打包不常用的书',done:false},{text:'联系搬家公司',done:false},{text:'确认交接时间',done:false}]},
+    {id:'t3',title:'上周采购',archived:true,items:[{text:'咖啡豆',done:true},{text:'洗衣液',done:true}]}
+  ];
+  const model={tab:'notes',list:false,query:'',archive:'notes',detail:null,draft:null,task:null,expanded:false};
+  const design={accent:'#E6CD91',density:'舒展',body:14};
+  const saved=window.openai?.widgetState?.privateContent;
+  if(saved&&typeof saved==='object'){if(['notes','tasks','archive','settings'].includes(saved.tab))model.tab=saved.tab;if(typeof saved.list==='boolean')model.list=saved.list;if(typeof saved.expanded==='boolean')model.expanded=saved.expanded;}
+  function remember(){window.openai?.setWidgetState?.({modelContent:{proposal:'内容优先',page:model.tab,layout:model.list?'列表':'卡片',tasksExpanded:model.expanded},privateContent:{tab:model.tab,list:model.list,expanded:model.expanded}})?.catch(()=>{});}
+  window.addEventListener('openai:set_globals',event=>{const state=event.detail?.globals?.widgetState?.privateContent;if(state&&!model.detail){if(['notes','tasks','archive','settings'].includes(state.tab))model.tab=state.tab;if(typeof state.list==='boolean')model.list=state.list;if(typeof state.expanded==='boolean')model.expanded=state.expanded;render();}});
+  function icons(){globalThis.lucide?.createIcons({attrs:{width:22,height:22}});}
+  function notify(text){message.textContent=text;message.hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>message.hidden=true,3200);}
+  function setModal(open){modal.hidden=!open;main.inert=open;bottom.inert=open;if(!open)modal.innerHTML='';}
+  function heading(title,subtitle,action=''){return `<header class="sn-heading"><div><h1>${title}</h1><p class="sn-subtitle">${subtitle}</p></div>${action}</header>`;}
+  function search(label){return `<label class="sn-search">${icon('search')}<input type="search" aria-label="${label}" placeholder="${label}" value="${escape(model.query)}"></label>`;}
+  function detailBar(title,actions=''){return `<header class="sn-detail-bar"><button class="sn-icon-button cursor-interaction" data-action="back" aria-label="返回">${icon('chevron-left')}</button><span class="sn-detail-title">${title}</span>${actions}</header>`;}
+  function renderNav(){
+    const tabs=[['notes','便签','sticky-note'],['tasks','清单','list-checks'],['archive','归档','archive'],['settings','设置','settings-2']];
+    nav.innerHTML=tabs.map(([id,title,name])=>`<button class="sn-tab cursor-interaction" data-tab="${id}" ${model.tab===id?'aria-current="page"':''}><span class="sn-tab-icon">${icon(name)}</span><span>${title}</span></button>`).join('');
+    nav.hidden=!!model.detail;bottom.classList.toggle('is-detail',!!model.detail);
+  }
+  function noteMarkup(note){return `<button class="sn-note cursor-interaction ${note.paper?'is-paper':''}" data-note="${note.id}" aria-label="打开便签：${escape(note.title||'未命名便签')}"><h3>${escape(note.title||'未命名便签')}</h3><p>${escape(note.text||'还没有正文')}</p><time>${escape(note.date)}</time></button>`;}
+  function noteResults(archived){
+    const query=model.query.trim().toLowerCase();
+    const found=notes.filter(n=>n.archived===archived&&(!query||(n.title+' '+n.text).toLowerCase().includes(query)));
+    if(!found.length)return `<div class="sn-empty"><h2>${query?'没有找到相关便签':archived?'还没有归档便签':'还没有便签'}</h2><p>${query?'试试其他关键词。':'点击新建，写下第一条记录。'}</p></div>`;
+    if(model.list)return `<div class="sn-notes is-list">${found.map(noteMarkup).join('')}</div>`;
+    return `<div class="sn-notes">${found.map(noteMarkup).join('')}</div>`;
+  }
+  function taskResults(archived){
+    const found=lists.filter(list=>list.archived===archived&&(!model.query||list.title.includes(model.query)||list.items.some(item=>item.text.includes(model.query))));
+    if(!found.length)return `<div class="sn-empty"><h2>没有找到清单</h2><p>试试其他关键词。</p></div>`;
+    return `<div class="sn-task-list">${found.map(list=>{const done=list.items.filter(item=>item.done).length,next=list.items.find(item=>!item.done);return `<section class="sn-task-group" aria-label="${escape(list.title)}"><button class="sn-task-summary cursor-interaction" data-task="${list.id}" aria-label="打开清单：${escape(list.title)}"><div><h2>${escape(list.title)}</h2>${model.expanded?'':`<p>${next?escape(next.text):list.items.length?'全部完成':'还没有任务'}</p>`}<span class="sn-progress" aria-hidden="true"><span style="width:${list.items.length?done/list.items.length*100:0}%"></span></span></div><span class="sn-list-count">${done} / ${list.items.length}</span>${icon('chevron-right')}</button>${model.expanded?`<div class="sn-inline-tasks">${list.items.length?list.items.map((item,index)=>`<label class="sn-check-row ${list.archived?'':'cursor-interaction'}"><input type="checkbox" data-inline-list="${list.id}" data-inline-check="${index}" ${item.done?'checked':''} ${list.archived?'disabled':''}><span>${escape(item.text)}</span></label>`).join(''):'<p class="sn-inline-empty">还没有任务</p>'}</div>`:''}</section>`;}).join('')}</div>`;
+  }
+  function renderCollection(){
+    const archived=model.tab==='archive',tasks=model.tab==='tasks'||archived&&model.archive==='tasks';
+    const count=tasks?lists.filter(x=>x.archived===archived).length:notes.filter(x=>x.archived===archived).length;
+    const view=tasks?'':`<button class="sn-icon-button cursor-interaction" data-action="view" aria-label="切换${model.list?'卡片':'列表'}视图">${icon(model.list?'layout-grid':'list')}</button>`;
+    main.innerHTML=heading(archived?'归档':tasks?'清单':'便签',archived?'保留记录，需要时再找回':tasks?`${count} 份清单`:`${count} 张便签`,view)
+      +(archived?`<div class="sn-segment" role="group" aria-label="归档类型"><button class="cursor-interaction" data-archive="notes" aria-pressed="${!tasks}">便签</button><button class="cursor-interaction" data-archive="tasks" aria-pressed="${tasks}">清单</button></div>`:'')
+      +(!archived?search(tasks?'搜索清单':'搜索便签'):'')
+      +`<div class="sn-section-heading"><h2>${archived?'已归档':tasks?'全部清单':'全部便签'}</h2>${tasks?`<button class="sn-expand-all cursor-interaction" data-action="expand-all" aria-label="${model.expanded?'收起全部清单':'展开全部清单'}" data-tooltip="${model.expanded?'收起全部':'展开全部'}" aria-expanded="${model.expanded}" aria-controls="sn-task-groups" ${count?'':'disabled'}>${icon(model.expanded?'chevrons-up':'chevrons-down')}</button>`:'<span>最近创建</span>'}</div><div class="sn-results" ${tasks?'id="sn-task-groups"':''}>${tasks?taskResults(archived):noteResults(archived)}</div>`
+      +(!archived?`<div class="sn-action-area"><button class="sn-primary cursor-interaction" data-action="${tasks?'new-task':'new-note'}">${icon('plus')}新建${tasks?'清单':'便签'}</button></div>`:'');
+    const input=main.querySelector('.sn-search input');
+    input?.addEventListener('input',()=>{model.query=input.value;main.querySelector('.sn-results').innerHTML=tasks?taskResults(archived):noteResults(archived);icons();});
+  }
+  function renderSettings(){main.innerHTML=heading('设置','外观、账号与数据')+`<button class="sn-connection cursor-interaction" data-action="sync"><div class="sn-cloud">${icon('cloud')}</div><div><h2>服务器同步</h2><p>未连接服务器</p></div>${icon('chevron-right')}</button><p class="sn-caption">连接自己的服务器，在电脑和手机间同步便签与清单。</p><h2 class="sn-group-label">外观</h2><div class="sn-settings-group"><button class="sn-setting cursor-interaction" data-action="theme">${icon('moon')}<span>外观主题</span><small>深色模式</small>${icon('chevron-right')}</button></div><h2 class="sn-group-label">关于</h2><div class="sn-settings-group"><div class="sn-setting">${icon('sticky-note')}<span>StickyNote</span><small>1.0.0</small></div></div>`;}
+  function renderNote(){
+    const draft=model.draft;
+    main.innerHTML=detailBar(draft.archived?'归档便签':draft.id?'编辑便签':'新建便签',draft.archived?'':`<button class="sn-text-button cursor-interaction" data-action="save">保存</button>`)
+      +(draft.archived?`<h1 class="sn-editor-title sn-read-only">${escape(draft.title||'未命名便签')}</h1><p class="sn-editor-date">${escape(draft.date)} · 已归档，只读</p><div class="sn-editor-body sn-read-only">${escape(draft.text||'还没有正文')}</div>`:`<input class="sn-editor-title" aria-label="便签标题" placeholder="标题" value="${escape(draft.title)}"><p class="sn-editor-date">${escape(draft.date)}</p><textarea class="sn-editor-body" aria-label="便签正文" placeholder="记点什么…">${escape(draft.text)}</textarea>`)
+      +`<div class="sn-action-area">${draft.id?`<button class="sn-secondary cursor-interaction" data-action="archive-note">${icon(draft.archived?'archive-restore':'archive')}${draft.archived?'恢复便签':'归档便签'}</button>`:''}</div>`;
+  }
+  function renderTask(){
+    const list=lists.find(x=>x.id===model.task),done=list.items.filter(x=>x.done).length;
+    main.innerHTML=detailBar(list.archived?'归档清单':'清单详情')+`<h1 style="font-size:26px">${escape(list.title)}</h1><p class="sn-subtitle sn-task-count">已完成 ${done} / ${list.items.length}</p>${list.archived?'<p class="sn-caption">已归档，只读。恢复后可修改任务。</p>':''}<div style="margin-top:24px">${list.items.map((item,index)=>`<label class="sn-check-row ${list.archived?'':'cursor-interaction'}"><input type="checkbox" data-check="${index}" ${item.done?'checked':''} ${list.archived?'disabled':''}><span>${escape(item.text)}</span></label>`).join('')}</div>`
+      +(list.archived?'':`<form class="sn-add-task"><label class="sn-field">添加任务<input name="text" required placeholder="下一件要做的事" maxlength="500"></label><div class="sn-form-actions"><button class="sn-secondary cursor-interaction" type="submit">${icon('plus')}添加任务</button></div></form>`)
+      +`<div class="sn-action-area"><button class="sn-secondary cursor-interaction" data-action="archive-task">${icon(list.archived?'archive-restore':'archive')}${list.archived?'恢复清单':'归档清单'}</button></div>`;
+    main.querySelector('form')?.addEventListener('submit',event=>{event.preventDefault();if(list.archived)return;const text=main.querySelector('.sn-add-task input').value.trim();if(text){list.items.push({text,done:false});render();}});
+  }
+  function renderSync(){main.innerHTML=detailBar('服务器同步')+`<h1 style="font-size:26px">连接服务器</h1><p class="sn-caption">同步便签、清单和归档内容。</p><form class="sn-sync-form"><label class="sn-field">服务器地址<input type="url" name="address" required placeholder="https://sync.example.com" autocomplete="off"></label><label class="sn-field">服务器连接密钥<input type="password" name="key" placeholder="输入连接密钥" required autocomplete="off"></label><label class="sn-field">用户名<input name="username" placeholder="输入用户名" required autocomplete="off"></label><label class="sn-field">账号密码<input type="password" name="password" placeholder="输入密码" required autocomplete="off"></label><div class="sn-form-actions"><button type="submit" class="sn-primary cursor-interaction">登录</button><button type="button" class="sn-secondary cursor-interaction" data-action="register">注册</button></div></form><p class="sn-caption">登录后可手动同步。两端数据不同时，先选择保留本机或服务器的完整数据。</p>`;main.querySelector('form').addEventListener('submit',event=>{event.preventDefault();notify('这是界面预览，不会发送登录请求。');});}
+  function render(){renderNav();if(model.detail==='note')renderNote();else if(model.detail==='task')renderTask();else if(model.detail==='sync')renderSync();else if(model.tab==='settings')renderSettings();else renderCollection();icons();}
+  function readDraft(){if(model.detail==='note'&&!model.draft.archived){model.draft.title=main.querySelector('.sn-editor-title').value;model.draft.text=main.querySelector('.sn-editor-body').value;}}
+  function leave(){model.detail=null;model.draft=null;model.task=null;setModal(false);render();}
+  function save(){if(model.draft?.archived)return;readDraft();const draft=model.draft;if(!draft.title.trim()&&!draft.text.trim()){notify('先写下标题或正文。');return;}if(draft.id){Object.assign(notes.find(x=>x.id===draft.id),draft);}else{notes.unshift({...draft,id:'n'+Date.now()});}leave();remember();notify('已保存到本次预览');}
+  function askDiscard(){readDraft();const original=notes.find(x=>x.id===model.draft.id);if((original&&original.title===model.draft.title&&original.text===model.draft.text)||!original&&!model.draft.title&&!model.draft.text){leave();return;}modal.innerHTML=`<div class="sn-dialog" role="dialog" aria-modal="true" aria-labelledby="sn-discard-title"><h2 id="sn-discard-title">保存这次修改？</h2><p>返回前可以保存便签，或放弃这次修改。</p><button class="sn-primary cursor-interaction" data-action="save">保存并返回</button><button class="sn-secondary cursor-interaction" data-action="discard">放弃修改</button><button class="sn-secondary cursor-interaction" data-action="cancel">继续编辑</button></div>`;setModal(true);modal.querySelector('button').focus();}
+  root.addEventListener('change',event=>{if(event.target.matches('[data-check]')){const list=lists.find(x=>x.id===model.task),index=Number(event.target.dataset.check);if(list.archived){event.target.checked=list.items[index].done;return;}list.items[index].done=event.target.checked;main.querySelector('.sn-task-count').textContent=`已完成 ${list.items.filter(x=>x.done).length} / ${list.items.length}`;}else if(event.target.matches('[data-inline-check]')){const list=lists.find(x=>x.id===event.target.dataset.inlineList),index=Number(event.target.dataset.inlineCheck);if(list.archived){event.target.checked=list.items[index].done;return;}list.items[index].done=event.target.checked;const group=event.target.closest('.sn-task-group'),done=list.items.filter(x=>x.done).length;group.querySelector('.sn-list-count').textContent=`${done} / ${list.items.length}`;group.querySelector('.sn-progress span').style.width=(list.items.length?done/list.items.length*100:0)+'%';}});
+  root.addEventListener('keydown',event=>{if(modal.hidden)return;const controls=[...modal.querySelectorAll('input,button,select,textarea')];if(event.key==='Escape'){setModal(false);main.querySelector('.sn-icon-button')?.focus();}if(event.key==='Tab'){const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+  root.addEventListener('click',event=>{
+    const target=event.target.closest('button');if(!target)return;
+    if(!modal.hidden&&!modal.contains(target))return;
+    if(target.dataset.tab){model.tab=target.dataset.tab;model.query='';model.detail=null;message.hidden=true;render();remember();return;}
+    if(target.dataset.archive){model.archive=target.dataset.archive;model.query='';render();return;}
+    if(target.dataset.note){model.draft={...notes.find(x=>x.id===target.dataset.note)};model.detail='note';render();return;}
+    if(target.dataset.task){model.task=target.dataset.task;model.detail='task';render();return;}
+    switch(target.dataset.action){
+      case 'expand-all':model.expanded=!model.expanded;render();main.querySelector('[data-action="expand-all"]')?.focus();remember();break;
+      case 'view':model.list=!model.list;render();remember();break;
+      case 'new-note':model.draft={id:'',title:'',text:'',date:'刚刚',archived:false};model.detail='note';render();main.querySelector('.sn-editor-title').focus();break;
+      case 'new-task':modal.innerHTML=`<form class="sn-dialog sn-new-list" role="dialog" aria-modal="true" aria-labelledby="sn-new-list-title"><h2 id="sn-new-list-title">新建清单</h2><label class="sn-field">清单名称<input required name="title" placeholder="例如：周末要做的事" maxlength="100"></label><button type="submit" class="sn-primary cursor-interaction">创建清单</button><button type="button" class="sn-secondary cursor-interaction" data-action="cancel">取消</button></form>`;setModal(true);modal.querySelector('input').focus();modal.querySelector('form').addEventListener('submit',event=>{event.preventDefault();const title=modal.querySelector('input').value.trim();if(!title)return;const id='t'+Date.now();lists.unshift({id,title,archived:false,items:[]});model.task=id;model.detail='task';setModal(false);render();});break;
+      case 'back':if(model.detail==='note')askDiscard();else leave();break;
+      case 'save':save();break;
+      case 'discard':leave();break;
+      case 'cancel':setModal(false);main.querySelector('.sn-icon-button')?.focus();break;
+      case 'archive-note':readDraft();if(notes.find(x=>x.id===model.draft.id).title!==model.draft.title||notes.find(x=>x.id===model.draft.id).text!==model.draft.text){notify('先保存修改，再归档便签。');break;}const note=notes.find(x=>x.id===model.draft.id);note.archived=!note.archived;const restoring=!note.archived;leave();notify(restoring?'已恢复便签':'已移至归档');break;
+      case 'archive-task':const list=lists.find(x=>x.id===model.task);list.archived=!list.archived;leave();break;
+      case 'sync':model.detail='sync';render();break;
+      case 'register':notify('这是界面预览，不会发送注册请求。');break;
+      case 'theme':notify('当前展示深色方案；应用仍保留浅色和跟随系统选项。');break;
+    }
+  });
+  function applyDesign(){phone.style.setProperty('--sn-accent',design.accent);phone.style.setProperty('--sn-pad',design.density==='紧凑'?'14px':'16px');phone.style.setProperty('--sn-body',design.body+'px');}
+  render();applyDesign();
+  if(globalThis.Tweak){const tweak=new Tweak({container:phone,onChange:applyDesign});tweak.addSelect(design,'accent',{label:'强调色',reference:'--sn-accent',options:[{label:'麦黄',value:'#E6CD91'},{label:'浅绿',value:'#ABCFAD'},{label:'雾蓝',value:'#B3CBEB'}]});tweak.addSelect(design,'density',{label:'卡片密度',options:['舒展','紧凑']});tweak.addSlider(design,'body',{label:'摘要字号',min:14,max:17,step:1,unit:'px'});}
+})();
+</script>

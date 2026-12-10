@@ -8,6 +8,8 @@ const test = require('node:test');
 global.canIUse = () => true;
 const { DatabaseSync } = require('node:sqlite');
 let sqliteDatabase;
+let documentSaveTargets = [];
+let peerSocketFactory;
 const root = path.resolve(__dirname, '..');
 const compilerPath = process.argv[2];
 if (!compilerPath) throw new Error('Pass the SDK ets-loader/node_modules/typescript path.');
@@ -29,12 +31,14 @@ function load(file) {
   }}).outputText;
   const resolve = name => {
     if (name === '@kit.ArkTS') return { url: { URL }, util: { generateRandomUUID: crypto.randomUUID,
+      Base64Helper: class { decodeSync(value) { return new Uint8Array(Buffer.from(value, 'base64')); } encodeToStringSync(value) { return Buffer.from(value).toString('base64'); } },
+      TextDecoder: class { static create(encoding, options) { const decoder = new TextDecoder(encoding, options); return { decodeToString: bytes => decoder.decode(bytes) }; } },
       TextEncoder: class { encodeInto(text) { return new TextEncoder().encode(text); } } } };
     if (name === '@kit.CryptoArchitectureKit') return { cryptoFramework: { createMd() {
       const hash = crypto.createHash('sha256');
       return { async update(blob) { hash.update(blob.data); }, async digest() { return { data: new Uint8Array(hash.digest()) }; } };
     } } };
-    if (name === '@kit.NetworkKit') return { http: { RequestMethod: { GET: 'GET', POST: 'POST', PUT: 'PUT' },
+    if (name === '@kit.NetworkKit') return { socket: { Protocol: { TLSv12: 'TLSv1.2', TLSv13: 'TLSv1.3' }, constructTLSSocketInstance() { return peerSocketFactory(); } }, http: { RequestMethod: { GET: 'GET', POST: 'POST', PUT: 'PUT' },
       HttpDataType: { STRING: 0 }, createHttp() {
         return { destroy() {}, async request(address, options) {
           const response = await fetch(address, { method: options.method, headers: options.header,
@@ -47,7 +51,14 @@ function load(file) {
           return { responseCode: response.status, result: new TextDecoder().decode(bytes) };
         }};
       } } };
-    if (name === '@kit.PerformanceAnalysisKit') return { hilog: { error() {} } };
+    if (name === '@kit.PerformanceAnalysisKit') return { hilog: { error() {}, info() {} } };
+    if (name === '@kit.CoreFileKit') return { fileIo: {
+      accessSync: fs.existsSync, mkdirSync: fs.mkdirSync, statSync: fs.statSync, unlinkSync: fs.unlinkSync,
+      renameSync: fs.renameSync, readTextSync: name => fs.readFileSync(name, 'utf8'),
+      OpenMode: { CREATE: fs.constants.O_CREAT, WRITE_ONLY: fs.constants.O_WRONLY, APPEND: fs.constants.O_APPEND, TRUNC: fs.constants.O_TRUNC },
+      openSync: (name, flags) => ({ fd: fs.openSync(name, flags) }),
+      writeSync: (fd, content) => fs.writeSync(fd, content instanceof ArrayBuffer ? new Uint8Array(content) : content), closeSync: file => fs.closeSync(file.fd)
+    }, picker: { DocumentSaveOptions: class {}, DocumentViewPicker: class { async save() { return documentSaveTargets; } } } };
     if (name === '@kit.ArkData') return { relationalStore: {
       SecurityLevel: { S1: 1 },
       async getRdbStore() {
@@ -70,6 +81,44 @@ function load(file) {
   new Function('require', 'exports', 'module', code)(resolve, module.exports, module);
   return module.exports;
 }
+
+const { Logger } = load(modules['common.util']);
+test('structured logs correlate operations and exclude arbitrary error messages, secrets and absolute paths', () => {
+  const lines = []; Logger.configure({ append: line => lines.push(line) });
+  const error = new Error('password=secret note body token'); error.code = 14800001;
+  error.stack = 'Error: password=secret note body token\n at save (C:/Users/private-name/project/Store.ets:42:9)';
+  const span = Logger.begin('StorageWrite'); span.failure(error);
+  const records = lines.map(JSON.parse);
+  assert.equal(records[0].operation, records[1].operation); assert.equal(records[1].code, 14800001);
+  assert.deepEqual(records[1].frames, ['Store.ets:42:9']); assert.ok(records[1].elapsedMs >= 0);
+  assert.ok(!lines.join('').match(/password|secret|note body|private-name|C:\//));
+});
+test('log sink failure cannot break business operations or cause recursive logging', () => {
+  const before = Logger.writeFailures;
+  Logger.configure({ append() { throw new Error('disk full'); } });
+  assert.doesNotThrow(() => Logger.error('ReadStore', new Error('secret')));
+  assert.equal(Logger.writeFailures, before + 1); Logger.configure({ append() {} });
+});
+test('persistent logs rotate within bounds, survive restart and export through selected destination', async () => {
+  const { DiagnosticLogs } = load('entry/src/main/ets/bootstrap/DiagnosticLogs.ets');
+  const parent = path.resolve(root, '../Tests/TestResults'); fs.mkdirSync(parent, { recursive: true });
+  const directory = fs.mkdtempSync(path.join(parent, 'diagnostic-'));
+  const logs = new DiagnosticLogs({ filesDir: directory });
+  for (let i = 0; i < 6000; i++) Logger.info('StorageRead', 'success');
+  const logDir = path.join(directory, 'diagnostic-logs'); const names = fs.readdirSync(logDir);
+  assert.equal(names.length, 3);
+  for (const name of names) {
+    assert.ok(fs.statSync(path.join(logDir, name)).size <= 256 * 1024);
+    fs.readFileSync(path.join(logDir, name), 'utf8').trim().split('\n').forEach(line => JSON.parse(line));
+  }
+  const previous = fs.readFileSync(path.join(logDir, 'runtime-0.jsonl'), 'utf8');
+  const reopened = new DiagnosticLogs({ filesDir: directory });
+  assert.ok(fs.readFileSync(path.join(logDir, 'runtime-0.jsonl'), 'utf8').includes(previous.trim()));
+  assert.equal(await reopened.export(), false);
+  const exported = path.join(directory, 'export.txt'); documentSaveTargets = [exported];
+  assert.equal(await logs.export(), true); assert.ok(fs.readFileSync(exported, 'utf8').includes('StickyNote diagnostics v1'));
+  documentSaveTargets = []; Logger.configure({ append() {} });
+});
 
 const { SyncData, TaskList, TaskItem, createNote, copySnapshot, decodeSnapshot, validateSnapshot } = load(modules['core.model']);
 const { NoteRepository } = load('core/data/src/main/ets/NoteRepository.ets');
@@ -294,6 +343,74 @@ test('task editor rejects child depth overflow and refuses locked edits', async 
   assert.equal(JSON.stringify(locked.draft), before); assert.equal(await locked.save(repo), false);
 });
 
+const { TasksViewModel } = load('feature/tasks/src/main/ets/viewmodel/TasksViewModel.ets');
+
+function overviewFixture() {
+  const list = new TaskList(); list.id = crypto.randomUUID(); list.title = '日常'; list.showCompleted = false;
+  const parent = new TaskItem(); parent.id = crypto.randomUUID(); parent.text = '分组'; parent.isDone = true;
+  const child = new TaskItem(); child.id = crypto.randomUUID(); child.text = '整理书架';
+  const grandchild = new TaskItem(); grandchild.id = crypto.randomUUID(); grandchild.text = '保留完成记录'; grandchild.isDone = true;
+  child.subItems.push(grandchild); parent.subItems.push(child); list.items.push(parent);
+  const store = new MemoryStore(); store.data.taskLists.push(list);
+  return { store, list, parent, child, grandchild, repo: new NoteRepository(store) };
+}
+
+test('overview expands every task depth and completed item without rewriting filter preferences', async () => {
+  const { repo, list, child } = overviewFixture(); const vm = new TasksViewModel();
+  await vm.load(repo); assert.equal(vm.rows.length, 1); vm.expanded = true;
+  assert.deepEqual(vm.rows.map(row => row.item ? row.depth : 'header'), ['header', 0, 1, 2]);
+  assert.equal(vm.rows.at(-1).last, true); assert.equal(new Set(vm.rows.map(row => row.key)).size, 4);
+  assert.equal(vm.completed(vm.lists[0].items), 2); assert.equal(vm.total(vm.lists[0].items), 3);
+  assert.equal(vm.nextPending(vm.lists[0].items), child.text);
+  vm.query = '书架'; assert.equal(vm.rows.length, 4); vm.query = '不存在'; assert.equal(vm.rows.length, 0);
+  assert.equal((await repo.findTaskList(list.id)).showCompleted, false);
+});
+
+test('inline task updates use latest queued data and preserve concurrent notes and sibling changes', async () => {
+  const { repo, list, parent, child } = overviewFixture();
+  const latest = await repo.findTaskList(list.id); latest.title = '新名称'; latest.color = '#FF123456';
+  const note = createNote(); note.text = '与勾选同时保存';
+  await Promise.all([repo.saveTaskList(latest), repo.setTaskDone(list.id, child.id, true),
+    repo.setTaskDone(list.id, parent.id, false), repo.save(note)]);
+  const saved = await repo.findTaskList(list.id);
+  assert.equal(saved.title, '新名称'); assert.equal(saved.color, '#FF123456');
+  assert.equal(saved.items[0].isDone, false); assert.equal(saved.items[0].subItems[0].isDone, true);
+  assert.equal(saved.items[0].subItems[0].subItems.length, 1); assert.equal((await repo.find(note.id)).text, note.text);
+});
+
+test('inline task updates reject stale archived views, locked lists and missing task IDs', async () => {
+  const { store, repo, list, child } = overviewFixture(); const vm = new TasksViewModel(); await vm.load(repo);
+  await repo.archiveTaskList(list.id, true);
+  assert.equal(await vm.setDone(repo, list.id, child.id, true), false); assert.ok(vm.mutationError);
+  assert.equal((await repo.findTaskList(list.id)).items[0].subItems[0].isDone, false);
+  await repo.archiveTaskList(list.id, false);
+  await assert.rejects(repo.setTaskDone(list.id, crypto.randomUUID(), true), /任务已不存在/);
+  store.data.taskLists[0].isLocked = true; const locked = new NoteRepository(store);
+  await assert.rejects(locked.setTaskDone(list.id, child.id, true), /只读/);
+  assert.equal((await locked.findTaskList(list.id)).items[0].subItems[0].isDone, false);
+});
+
+test('overview retains committed checkboxes after disk failure and allows retry', async () => {
+  const { store, repo, list, child } = overviewFixture(); const vm = new TasksViewModel(); await vm.load(repo); vm.expanded = true;
+  const before = vm.lists[0]; store.failWrite = true;
+  assert.equal(await vm.setDone(repo, list.id, child.id, true), false);
+  assert.equal(vm.busy, false); assert.ok(vm.mutationError); assert.notEqual(vm.lists[0], before);
+  assert.equal(vm.lists[0].items[0].subItems[0].isDone, false);
+  assert.equal((await repo.findTaskList(list.id)).items[0].subItems[0].isDone, false);
+  store.failWrite = false; assert.equal(await vm.setDone(repo, list.id, child.id, true), true);
+  assert.equal(vm.mutationError, ''); assert.equal(vm.expanded, true);
+  assert.equal((await new NoteRepository(store).findTaskList(list.id)).items[0].subItems[0].isDone, true);
+});
+
+test('archived overview remains view-only and restoration re-enables task updates', async () => {
+  const { repo, list, child } = overviewFixture(); await repo.archiveTaskList(list.id, true);
+  const vm = new TasksViewModel(); vm.archived = true; vm.expanded = true; await vm.load(repo);
+  assert.equal(vm.rows.length, 4); assert.equal(await vm.setDone(repo, list.id, child.id, true), false);
+  await repo.archiveTaskList(list.id, false); vm.archived = false; await vm.load(repo);
+  assert.equal(await vm.setDone(repo, list.id, child.id, true), true);
+  assert.equal((await repo.findTaskList(list.id)).showCompleted, false);
+});
+
 const { chooseDirection, contentHash, forSync } = load('core/sync/src/main/ets/SnapshotTools.ets');
 const { ServerClient, normalizeUrl } = load('core/sync/src/main/ets/ServerClient.ets');
 const { SyncSession } = load('core/sync/src/main/ets/SyncSession.ets');
@@ -381,3 +498,5 @@ test('HTTP protocol roundtrip and session sync: register, upload, download, conf
     await assert.rejects(new ServerClient(address, 'test-key', 'session').read(), /expired/);
   } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 });
+
+require('./test-peer.cjs')({ load, MemoryStore, root, setSocketFactory: factory => { peerSocketFactory = factory; } });

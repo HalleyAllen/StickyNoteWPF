@@ -1,7 +1,9 @@
 import { AppRoute, NoteEditorParams } from 'core.navigation';
+import { PageHeading, UiTokens } from 'common.ui';
+import { Logger } from 'common.util';
 import { NotesPage, NoteEditorPage } from 'feature.notes';
 import { TasksPage, TaskEditorPage } from 'feature.tasks';
-import { SettingsPage, ServerSyncPage } from 'feature.settings';
+import { SettingsPage, ServerSyncPage, PeerSyncPage } from 'feature.settings';
 import { AppServices } from '../bootstrap/AppServices';
 
 @Entry
@@ -17,9 +19,9 @@ struct Index {
     this.services.settings.theme().then((theme: string) => this.services.applyTheme(theme)).catch(() => {});
   }
 
-  private closeEditor(): void { this.paths.pop(); this.refreshToken++; }
-  private openNote(id: string): void { this.paths.pushPath({ name: AppRoute.NoteEditor, param: new NoteEditorParams(id) }); }
-  private openTask(id: string): void { this.paths.pushPath({ name: AppRoute.TaskEditor, param: new NoteEditorParams(id) }); }
+  private closeEditor(): void { Logger.info('Navigation', 'detail_closed'); this.paths.pop(); this.refreshToken++; }
+  private openNote(id: string): void { Logger.info('Navigation', 'note_opened'); this.paths.pushPath({ name: AppRoute.NoteEditor, param: new NoteEditorParams(id) }); }
+  private openTask(id: string): void { Logger.info('Navigation', 'task_opened'); this.paths.pushPath({ name: AppRoute.TaskEditor, param: new NoteEditorParams(id) }); }
 
   @Builder
   private destination(name: string, param: Object) {
@@ -27,6 +29,9 @@ struct Index {
       NoteEditorPage({ repository: this.services.notes, noteId: (param as NoteEditorParams).noteId, onClose: () => this.closeEditor() })
     } else if (name === AppRoute.TaskEditor) {
       TaskEditorPage({ repository: this.services.notes, listId: (param as NoteEditorParams).noteId, onClose: () => this.closeEditor() })
+    } else if (name === AppRoute.PeerSync) {
+      PeerSyncPage({ repository: this.services.notes, session: this.services.peer,
+        onClose: () => this.closeEditor(), onChanged: () => { this.refreshToken++; } })
     } else if (name === AppRoute.ServerSync) {
       ServerSyncPage({ repository: this.services.notes, session: this.services.sync,
         onClose: () => this.closeEditor(), onChanged: () => { this.refreshToken++; } })
@@ -56,25 +61,34 @@ struct Index {
         }.tabBar(this.tabLabel('清单', $r('sys.symbol.checkmark_square'), 1))
         TabContent() {
           Column() {
-            Row({ space: 12 }) {
-              Button('便签归档', { type: ButtonType.Normal }).height(48).borderRadius(8).onClick(() => { this.archiveTasks = false; })
-                .backgroundColor(!this.archiveTasks ? $r('app.color.sn_accent') : $r('app.color.sn_surface'))
-                .fontColor(!this.archiveTasks ? $r('app.color.sn_on_accent') : $r('app.color.sn_text'))
-              Button('清单归档', { type: ButtonType.Normal }).height(48).borderRadius(8).onClick(() => { this.archiveTasks = true; })
-                .backgroundColor(this.archiveTasks ? $r('app.color.sn_accent') : $r('app.color.sn_surface'))
-                .fontColor(this.archiveTasks ? $r('app.color.sn_on_accent') : $r('app.color.sn_text'))
-            }.padding({ top: 16, left: 24, right: 24 }).width('100%')
+            Column({ space: 20 }) {
+              PageHeading({ title: '归档', subtitle: '保留记录，需要时再找回' })
+              Row({ space: 4 }) {
+                Button('便签', { type: ButtonType.Normal }).constraintSize({ minHeight: 44 }).layoutWeight(1).borderRadius(6)
+                  .onClick(() => { this.archiveTasks = false; })
+                  .backgroundColor(!this.archiveTasks ? $r('app.color.sn_elevated') : Color.Transparent)
+                  .fontColor(!this.archiveTasks ? $r('app.color.sn_text') : $r('app.color.sn_secondary'))
+                  .accessibilityText('便签归档').accessibilitySelected(!this.archiveTasks)
+                Button('清单', { type: ButtonType.Normal }).constraintSize({ minHeight: 44 }).layoutWeight(1).borderRadius(6)
+                  .onClick(() => { this.archiveTasks = true; })
+                  .backgroundColor(this.archiveTasks ? $r('app.color.sn_elevated') : Color.Transparent)
+                  .fontColor(this.archiveTasks ? $r('app.color.sn_text') : $r('app.color.sn_secondary'))
+                  .accessibilityText('清单归档').accessibilitySelected(this.archiveTasks)
+              }.padding(4).borderRadius(8).backgroundColor($r('app.color.sn_surface')).width('100%')
+            }.padding({ top: 24, left: UiTokens.pageInset, right: UiTokens.pageInset, bottom: 20 }).width('100%')
             Column() {
             if (this.archiveTasks) {
-              TasksPage({ repository: this.services.notes, archived: true, refreshToken: this.refreshToken, onEdit: (id: string) => this.openTask(id) })
+              TasksPage({ repository: this.services.notes, archived: true, showHeading: false, refreshToken: this.refreshToken, onEdit: (id: string) => this.openTask(id) })
             } else {
-              NotesPage({ repository: this.services.notes, archived: true, refreshToken: this.refreshToken, onEdit: (id: string) => this.openNote(id) })
+              NotesPage({ repository: this.services.notes, archived: true, showHeading: false, refreshToken: this.refreshToken, onEdit: (id: string) => this.openNote(id) })
             }
             }.layoutWeight(1).width('100%')
           }.width('100%').height('100%').backgroundColor($r('app.color.sn_background'))
         }.tabBar(this.tabLabel('归档', $r('sys.symbol.archivebox'), 2))
         TabContent() {
           SettingsPage({ store: this.services.settings, session: this.services.sync,
+            onExportLogs: () => this.services.logs.export(),
+            onOpenPeer: () => this.paths.pushPath({ name: AppRoute.PeerSync, param: new NoteEditorParams() }),
             onTheme: (theme: string) => this.services.applyTheme(theme),
             onOpenSync: () => this.paths.pushPath({ name: AppRoute.ServerSync, param: new NoteEditorParams() }) })
         }.tabBar(this.tabLabel('设置', $r('sys.symbol.gearshape'), 3))
@@ -82,7 +96,7 @@ struct Index {
         // Extend the tab bar's paint into the system gesture area, keeping tab hit targets in the safe area.
         .barBackgroundColor($r('app.color.sn_surface'))
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
-        .enabled(!this.services.sync.busy)
+        .enabled(!this.services.sync.busy && !this.services.peer.busy)
         .onChange((index: number) => { this.tab = index; this.refreshToken++; })
         .backgroundColor($r('app.color.sn_surface')).width('100%').height('100%')
     }.hideTitleBar(true).mode(NavigationMode.Stack).navDestination(this.destination).width('100%').height('100%')

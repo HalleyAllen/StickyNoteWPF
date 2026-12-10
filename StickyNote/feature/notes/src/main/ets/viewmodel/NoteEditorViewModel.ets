@@ -13,6 +13,7 @@ export class NoteEditorViewModel {
   @Trace readOnly: boolean = false;
   @Trace archived: boolean = false;
   @Trace isNew: boolean = true;
+  @Trace createdAt: string = '';
   private note: Note = new Note();
 
   get dirty(): boolean {
@@ -28,6 +29,7 @@ export class NoteEditorViewModel {
       this.isNew = !id;
       this.title = this.note.title;
       this.text = this.note.text;
+      this.createdAt = this.note.createdAt;
       this.archived = this.note.isArchived;
       this.readOnly = this.note.isLocked || this.archived;
     } catch (error) {

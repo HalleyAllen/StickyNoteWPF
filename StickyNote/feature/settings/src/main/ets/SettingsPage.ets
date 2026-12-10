@@ -1,14 +1,18 @@
 import { SettingsStore } from 'core.data';
 import { SyncSession } from 'core.sync';
 import { PageHeading, UiTokens } from 'common.ui';
-import { errorMessage } from 'common.util';
+import { errorMessage, Logger } from 'common.util';
 
 @ComponentV2
 export struct SettingsPage {
   @Require @Param store: SettingsStore;
   @Require @Param session: SyncSession;
   @Event onOpenSync: () => void = () => {};
+  @Event onOpenPeer: () => void = () => {};
   @Event onTheme: (theme: string) => void = () => {};
+  @Event onExportLogs: () => Promise<boolean> = async () => false;
+  @Local private exporting: boolean = false;
+  @Local private exportStatus: string = '';
   @Local private theme: string = 'dark';
   @Local private busy: boolean = true;
   @Local private ready: boolean = false;
@@ -38,36 +42,49 @@ export struct SettingsPage {
   build() {
     Scroll() {
       Column({ space: 24 }) {
-        PageHeading({ title: '按你的习惯。', subtitle: '简单一点，专注记录。' })
+        PageHeading({ title: '设置', subtitle: '外观、账号与数据' })
         Button({ type: ButtonType.Normal }) {
           Row({ space: 14 }) {
-            SymbolGlyph($r('sys.symbol.cloud')).fontSize(28).fontColor([$r('app.color.sn_accent')]).accessibilityLevel('no')
+            Row() {
+              SymbolGlyph($r('sys.symbol.cloud')).fontSize(24).fontColor([$r('app.color.sn_accent')]).accessibilityLevel('no')
+            }.width(46).height(46).borderRadius(8).justifyContent(FlexAlign.Center).backgroundColor($r('app.color.sn_soft'))
             Column({ space: 6 }) {
-              Text('让灵感，在设备间流动').fontSize(17).fontWeight(FontWeight.Medium).fontColor($r('app.color.sn_text'))
-              Text(this.session.loggedIn ? '已登录 · ' + this.session.username : '连接服务器，同步便签与清单')
+              Text('服务器同步').fontSize(17).fontWeight(FontWeight.Medium).fontColor($r('app.color.sn_text'))
+              Text(this.session.loggedIn ? '已登录：' + this.session.username : '未连接服务器')
                 .fontSize(13).fontColor($r('app.color.sn_secondary'))
             }.alignItems(HorizontalAlign.Start).layoutWeight(1)
             SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([$r('app.color.sn_secondary')]).accessibilityLevel('no')
-          }.padding(20).width('100%')
-        }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_soft')).onClick(() => this.onOpenSync())
+          }.padding({ top: 20, bottom: 20, left: 16, right: 16 }).width('100%')
+        }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface')).onClick(() => this.onOpenSync())
+        Text('连接自己的服务器，在电脑和手机间同步便签与清单。').fontSize(13).fontColor($r('app.color.sn_secondary')).width('100%')
+        Button({ type: ButtonType.Normal }) {
+          this.settingRow($r('sys.symbol.wifi'), '设备直连', '无需服务器')
+        }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface')).onClick(() => this.onOpenPeer())
         Column({ space: 10 }) {
-          this.sectionTitle('外观与使用')
+          this.sectionTitle('外观')
           Button({ type: ButtonType.Normal }) {
             this.settingRow($r('sys.symbol.sun_max'), '外观主题', this.theme === 'dark' ? '深色模式' : this.theme === 'light' ? '浅色模式' : '跟随系统')
           }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface'))
             .enabled(this.ready && !this.busy).onClick(() => this.chooseTheme())
         }.width('100%')
-        Column({ space: 10 }) {
-          this.sectionTitle('账号与数据')
-          Button({ type: ButtonType.Normal }) {
-            this.settingRow($r('sys.symbol.arrow_clockwise'), '服务器同步', this.session.loggedIn ? '已登录' : '未连接')
-          }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface')).onClick(() => this.onOpenSync())
-          Text('编辑后点击保存；归档内容可从底部归档页恢复。').fontSize(13).fontColor($r('app.color.sn_secondary')).width('100%')
-        }.width('100%')
         if (this.error) {
           Text(this.error).fontColor($r('app.color.sn_danger')).width('100%')
           Button('重新读取设置').height(48).enabled(!this.busy).onClick(() => { this.load(); })
         }
+        Column({ space: 10 }) {
+          this.sectionTitle('问题排查')
+          Button({ type: ButtonType.Normal }) {
+            this.settingRow($r('sys.symbol.doc_text'), '导出诊断日志', this.exporting ? '导出中…' : '')
+          }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface'))
+            .enabled(!this.exporting).onClick(async () => {
+              this.exporting = true; this.exportStatus = '';
+              try { if (await this.onExportLogs()) this.exportStatus = '日志已导出。'; }
+              catch (error) { Logger.error('ExportLogs', error as Error); this.exportStatus = '日志导出失败，请重试。'; }
+              finally { this.exporting = false; }
+            })
+          Text(this.exportStatus || '日志保存在本机，记录运行事件与错误代码，不包含便签正文和登录信息。')
+            .fontSize(13).fontColor($r('app.color.sn_secondary')).width('100%')
+        }.width('100%')
         Column({ space: 10 }) {
           this.sectionTitle('关于')
           Row() {
@@ -75,8 +92,7 @@ export struct SettingsPage {
             Text('1.0.0').fontSize(13).fontColor($r('app.color.sn_secondary'))
           }.padding(20).width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface'))
         }.width('100%')
-        Text('小小的记录，让每一天更清楚。').fontSize(12).fontColor($r('app.color.sn_secondary')).width('100%').textAlign(TextAlign.Center)
-      }.padding(20).width('100%')
+      }.padding({ left: UiTokens.pageInset, right: UiTokens.pageInset, top: 24, bottom: 24 }).width('100%')
     }.width('100%').height('100%').align(Alignment.TopStart).backgroundColor($r('app.color.sn_background'))
   }
 

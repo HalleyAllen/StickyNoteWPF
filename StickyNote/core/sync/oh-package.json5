@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "Index.ets",
   "dependencies": {
+    "common.util": "file:../../common/util",
     "core.data": "file:../data",
     "core.model": "file:../model"
   }

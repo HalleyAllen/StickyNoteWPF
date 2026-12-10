@@ -2,6 +2,7 @@ import { http } from '@kit.NetworkKit';
 import { url, util } from '@kit.ArkTS';
 import { SyncData, decodeSnapshot } from 'core.model';
 import { forSync } from './SnapshotTools';
+import { Logger } from 'common.util';
 
 export class LoginResult {
   userId: string = '';
@@ -63,6 +64,7 @@ export class ServerClient {
   private async request(path: string, method: http.RequestMethod, body: string = ''): Promise<string> {
     if (new util.TextEncoder().encodeInto(body).length > 2 * 1024 * 1024) throw new Error('同步数据超过 2 MiB。');
     let request: http.HttpRequest | undefined;
+    const log = Logger.begin(method === http.RequestMethod.GET ? 'HttpRead' : method === http.RequestMethod.PUT ? 'HttpWrite' : 'HttpAccount');
     try {
       request = http.createHttp();
       const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Server-Key': this.key };
@@ -73,13 +75,15 @@ export class ServerClient {
       });
       const text = response.result as string;
       if (response.responseCode < 200 || response.responseCode >= 300) {
+        // Only the numeric status is recorded; remote error messages may contain user data.
+        Logger.info('HttpStatus', String(response.responseCode));
         let message = '';
         try { message = (JSON.parse(text) as ApiError).message; } catch (error) {}
         throw new Error(message || (response.responseCode === 409 ? '远端数据已变化，请重新同步。'
           : response.responseCode === 401 ? '密钥错误或登录已失效，请重新登录。' : `服务器返回错误 ${response.responseCode}。`));
       }
-      return text;
-    } catch (error) { throw error as Error; }
+      log.success(); return text;
+    } catch (error) { log.failure(error as Error); throw error as Error; }
     finally { request?.destroy(); }
   }
 }

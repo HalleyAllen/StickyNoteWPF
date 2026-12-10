@@ -1,51 +1,63 @@
-import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
-import { hilog } from '@kit.PerformanceAnalysisKit';
+import { AbilityConstant, Configuration, UIAbility, Want, errorManager } from '@kit.AbilityKit';
+import { Logger } from 'common.util';
 import { window } from '@kit.ArkUI';
 import { AppServices } from '../bootstrap/AppServices';
 
-const DOMAIN = 0x0000;
-
 export default class EntryAbility extends UIAbility {
+  private rejectionObserver: errorManager.GlobalObserver = (error: errorManager.GlobalError): void => {
+    Logger.error('UnhandledRejection', error);
+  };
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    AppServices.initialize(this.context);
+    Logger.info('Ability', 'created');
+    try { errorManager.on('globalUnhandledRejectionDetected', this.rejectionObserver); }
+    catch (error) { Logger.error('ObserveRejections', error as Error); }
   }
 
   onDestroy(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
+    Logger.info('Ability', 'destroyed');
+    try { errorManager.off('globalUnhandledRejectionDetected', this.rejectionObserver); }
+    catch (error) { Logger.error('RemoveRejectionObserver', error as Error); }
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    // Main window is created, set main page for this ability
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
+    Logger.info('Ability', 'window_created');
+    this.loadWindow(windowStage).catch((error: Error) => Logger.error('PrepareWindow', error));
+  }
 
-    AppServices.initialize(this.context);
+  private async loadWindow(windowStage: window.WindowStage): Promise<void> {
+    const services = AppServices.get();
+    try { services.applyTheme(await services.settings.theme()); }
+    catch (error) { Logger.error('InitialTheme', error as Error); }
+    try { services.bindWindow(windowStage.getMainWindowSync()); }
+    catch (error) { Logger.error('BindMainWindow', error as Error); }
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
-        hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
+        Logger.error('LoadContent', err);
         return;
       }
-      hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      Logger.info('LoadContent', 'success');
     });
 
-    try {
-      this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
-    } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
-    }
+  }
+
+  onConfigurationUpdate(configuration: Configuration): void {
+    AppServices.get().refreshSystemBars();
   }
 
   onWindowStageDestroy(): void {
+    AppServices.get().bindWindow(undefined);
     // Main window is destroyed, release UI related resources
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageDestroy');
+    Logger.info('Ability', 'window_destroyed');
   }
 
   onForeground(): void {
     // Ability has brought to foreground
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onForeground');
+    Logger.info('Ability', 'foreground');
   }
 
   onBackground(): void {
     // Ability has back to background
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
+    Logger.info('Ability', 'background');
   }
 }

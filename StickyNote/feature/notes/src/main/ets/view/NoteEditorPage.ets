@@ -1,5 +1,5 @@
 import { NoteRepository } from 'core.data';
-import { EmptyState } from 'common.ui';
+import { EmptyState, IconAction, UiTokens } from 'common.ui';
 import { Logger } from 'common.util';
 import { NoteEditorViewModel } from '../viewmodel/NoteEditorViewModel';
 
@@ -19,11 +19,13 @@ export struct NoteEditorPage {
     try {
       if (this.vm.dirty && !this.vm.readOnly) {
         const result = await this.getUIContext().getPromptAction().showDialog({
-          title: '放弃未保存的修改？', message: '返回后，这次修改将不会保存。',
-          buttons: [{ text: '继续编辑', color: $r('app.color.sn_accent') },
-            { text: '放弃修改', color: $r('app.color.sn_danger') }]
+          title: '保存这次修改？', message: '返回前可以保存便签，或放弃这次修改。',
+          buttons: [{ text: '保存并返回', color: $r('app.color.sn_accent') },
+            { text: '放弃修改', color: $r('app.color.sn_danger') },
+            { text: '继续编辑', color: $r('app.color.sn_secondary') }]
         });
-        if (result.index !== 1) return;
+        if (result.index === 0) { if (!await this.vm.save(this.repository)) return; }
+        else if (result.index !== 1) return;
       }
       this.onClose();
     } catch (error) {
@@ -56,14 +58,14 @@ export struct NoteEditorPage {
     NavDestination() {
       Column({ space: 16 }) {
         Row({ space: 12 }) {
-          Button('返回').height(48).backgroundColor(Color.Transparent)
-            .fontColor($r('app.color.sn_accent')).enabled(!this.vm.saving).onClick(() => this.requestClose())
+          IconAction({ icon: $r('sys.symbol.chevron_left'), label: '返回', quiet: true,
+            available: !this.vm.saving, onAction: () => this.requestClose() })
           Text(this.vm.archived ? '归档便签' : this.noteId ? '编辑便签' : '新建便签')
             .fontSize(14).layoutWeight(1).textAlign(TextAlign.Center).fontColor($r('app.color.sn_secondary'))
-          if (!this.vm.isNew && !this.vm.loading && !this.vm.loadFailed) {
+          if (!this.vm.isNew && !this.vm.archived && !this.vm.loading && !this.vm.loadFailed) {
             Button({ type: ButtonType.Normal }) {
-              Text('更多').fontSize(13).fontColor($r('app.color.sn_secondary'))
-            }.width(48).height(48).backgroundColor(Color.Transparent).enabled(!this.vm.saving)
+              SymbolGlyph($r('sys.symbol.ellipsis_circle')).fontSize(20).fontColor([$r('app.color.sn_secondary')]).accessibilityLevel('no')
+            }.width(44).height(44).backgroundColor(Color.Transparent).enabled(!this.vm.saving)
               .bindMenu(this.noteMenu).accessibilityText('便签更多操作')
           }
           if (!this.vm.readOnly && !this.vm.loadFailed) {
@@ -92,20 +94,23 @@ export struct NoteEditorPage {
                   .fontSize(14).fontColor($r('app.color.sn_secondary')).width('100%')
               }
               if (this.vm.readOnly) {
-                Text(this.vm.title || '未命名便签').fontSize(26).fontWeight(FontWeight.Bold).fontColor($r('app.color.sn_text')).width('100%')
+                Text(this.vm.title || '未命名便签').fontSize(26).fontWeight(FontWeight.Bold).fontColor($r('app.color.sn_text'))
+                  .width('100%').copyOption(CopyOptions.LocalDevice)
               } else {
                 TextInput({ text: this.vm.title, placeholder: '标题' })
                   .fontSize(26).fontWeight(FontWeight.Bold).fontColor($r('app.color.sn_text')).backgroundColor(Color.Transparent)
                   .height(64).padding(0).maxLength(1000).enabled(!this.vm.saving)
                   .onChange((value: string) => { this.vm.title = value; }).accessibilityText('便签标题')
               }
-              Text('便签').fontSize(12).fontColor($r('app.color.sn_secondary')).width('100%')
+              if (this.vm.createdAt) {
+                Text(new Date(this.vm.createdAt).toLocaleDateString()).fontSize(12).fontColor($r('app.color.sn_secondary')).width('100%')
+              }
               if (this.vm.readOnly) {
                 Text(this.vm.text || '这张便签没有正文。').fontSize(17).fontColor($r('app.color.sn_text'))
                   .width('100%').copyOption(CopyOptions.LocalDevice)
                   .padding({ top: 8, bottom: 8 })
               } else {
-                TextArea({ text: this.vm.text, placeholder: '写下此刻的想法…' })
+                TextArea({ text: this.vm.text, placeholder: '记点什么…' })
                   .fontSize(17).fontColor($r('app.color.sn_text')).backgroundColor(Color.Transparent)
                   .padding(0).borderRadius(0).height(360).width('100%').maxLength(500000)
                   .enabled(!this.vm.saving)
@@ -114,8 +119,16 @@ export struct NoteEditorPage {
               }
             }.width('100%')
           }.layoutWeight(1).width('100%').align(Alignment.TopStart)
+          if (this.vm.archived) {
+            Row() {
+              Blank()
+              Button('恢复便签', { type: ButtonType.Normal }).constraintSize({ minHeight: 48 }).padding({ left: 18, right: 18 })
+                .borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface')).fontColor($r('app.color.sn_text'))
+                .enabled(!this.vm.saving).onClick(() => this.archiveNote())
+            }.width('100%')
+          }
         }
-      }.padding({ left: 24, right: 24, top: 16, bottom: 16 })
+      }.padding({ left: UiTokens.pageInset, right: UiTokens.pageInset, top: 16, bottom: 20 })
         .width('100%').height('100%').backgroundColor($r('app.color.sn_background'))
     }.hideTitleBar(true).onBackPressed(() => { this.requestClose(); return true; })
       .backgroundColor($r('app.color.sn_background'))

@@ -2,7 +2,7 @@
   "color": [
     {
       "name": "sn_background",
-      "value": "#F6F6F2"
+      "value": "#F4F5F5"
     },
     {
       "name": "sn_surface",
@@ -10,15 +10,15 @@
     },
     {
       "name": "sn_text",
-      "value": "#263A30"
+      "value": "#24282A"
     },
     {
       "name": "sn_secondary",
-      "value": "#66726B"
+      "value": "#5D656A"
     },
     {
       "name": "sn_accent",
-      "value": "#27664B"
+      "value": "#755A21"
     },
     {
       "name": "sn_on_accent",
@@ -26,23 +26,27 @@
     },
     {
       "name": "sn_danger",
-      "value": "#A53C3C"
+      "value": "#A23632"
     },
     {
       "name": "sn_soft",
-      "value": "#E7EFE5"
+      "value": "#EEE6D2"
     },
     {
       "name": "sn_paper_yellow",
-      "value": "#F3EDCF"
+      "value": "#F4EBD3"
     },
     {
       "name": "sn_paper_pink",
-      "value": "#F1E6DF"
+      "value": "#F4E7E2"
     },
     {
       "name": "sn_line",
-      "value": "#E5E9E2"
+      "value": "#DDE1E3"
+    },
+    {
+      "name": "sn_elevated",
+      "value": "#E6E8E9"
     }
   ]
 }

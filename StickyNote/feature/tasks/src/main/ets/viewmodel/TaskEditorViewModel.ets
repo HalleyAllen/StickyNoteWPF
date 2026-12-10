@@ -1,6 +1,6 @@
 import { TaskList, TaskItem, SyncData, validateSnapshot, createTaskList, createTask } from 'core.model';
 import { NoteRepository } from 'core.data';
-import { errorMessage } from 'common.util';
+import { errorMessage, Logger } from 'common.util';
 
 export class TaskRow {
   item: TaskItem;
@@ -51,7 +51,7 @@ export class TaskEditorViewModel {
       this.draft = id ? await repository.findTaskList(id) : createTaskList();
       this.isNew = !id;
       this.baseline = JSON.stringify(this.draft);
-    } catch (error) { this.failed = true; this.error = '读取失败，请重试。'; }
+    } catch (error) { Logger.error('TaskEditorLoad', error as Error); this.failed = true; this.error = '读取失败，请重试。'; }
     finally { this.loading = false; }
   }
 
@@ -130,7 +130,7 @@ export class TaskEditorViewModel {
   private async run(action: () => Promise<void>): Promise<boolean> {
     this.busy = true; this.error = '';
     try { await action(); return true; }
-    catch (error) { this.error = '操作失败，草稿已保留。' + errorMessage(error as Error); return false; }
+    catch (error) { Logger.error('TaskEditorOperation', error as Error); this.error = '操作失败，草稿已保留。' + errorMessage(error as Error); return false; }
     finally { this.busy = false; }
   }
 
