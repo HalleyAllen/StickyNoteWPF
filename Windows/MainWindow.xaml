@@ -207,11 +207,11 @@
                             <Button
                                 DockPanel.Dock="Right"
                                 Style="{StaticResource UiDeleteButton}" Foreground="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource CardBrush}, ConverterParameter=secondary}"
-                                Content=""
+
                                 Width="28"
                                 Height="28"
                                 ToolTip="删除便签"
-                                Click="DeleteNoteButton_Click" />
+                                Click="DeleteNoteButton_Click" ><local:VectorIcon Data="{StaticResource UiTrashGeometry}"/></Button>
                             <Button DockPanel.Dock="Right" Style="{StaticResource ArchiveAction}" Click="ArchiveItem_Click"/>
                             <TextBlock
                                 Text="{Binding CreatedAt, StringFormat='创建于 {0:MM-dd HH:mm}'}"
@@ -270,9 +270,9 @@
                             Margin="0,0,8,0" />
                         <Button
                             Style="{StaticResource UiDeleteButton}" Foreground="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource CardBrush}, ConverterParameter=secondary}"
-                            Content=""
+
                             ToolTip="删除便签"
-                            Click="DeleteNoteButton_Click" />
+                            Click="DeleteNoteButton_Click" ><local:VectorIcon Data="{StaticResource UiTrashGeometry}"/></Button>
                         <Button Style="{StaticResource ArchiveAction}" Click="ArchiveItem_Click"/>
                     </StackPanel>
                 </Grid>
@@ -360,11 +360,11 @@
                             <Button
                                 DockPanel.Dock="Right"
                                 Style="{StaticResource UiDeleteButton}" Foreground="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource CardBrush}, ConverterParameter=secondary}"
-                                Content=""
+
                                 Width="28"
                                 Height="28"
                                 ToolTip="删除清单"
-                                Click="DeleteTaskListButton_Click" />
+                                Click="DeleteTaskListButton_Click" ><local:VectorIcon Data="{StaticResource UiTrashGeometry}"/></Button>
                             <Button DockPanel.Dock="Right" Style="{StaticResource ArchiveAction}" Click="ArchiveItem_Click"/>
                             <TextBlock
                                 Text="{Binding Items, Converter={StaticResource TaskProgress}}"
@@ -415,9 +415,9 @@
                             VerticalAlignment="Center" />
                         <Button
                             Style="{StaticResource UiDeleteButton}" Foreground="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource CardBrush}, ConverterParameter=secondary}"
-                            Content=""
+
                             ToolTip="删除清单"
-                            Click="DeleteTaskListButton_Click" />
+                            Click="DeleteTaskListButton_Click" ><local:VectorIcon Data="{StaticResource UiTrashGeometry}"/></Button>
                         <Button Style="{StaticResource ArchiveAction}" Click="ArchiveItem_Click"/>
                     </StackPanel>
                 </Grid>
@@ -469,21 +469,22 @@
                     x:Name="MinButton"
                     Grid.Column="1"
                     Style="{StaticResource UiIconButton}"
-                    Content=""
+
                     ToolTip="最小化"
-                    shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True" ><local:VectorIcon Data="{StaticResource UiMinimizeGeometry}"/></Button>
                 <Button
                     x:Name="CloseButton"
                     Grid.Column="2"
                     Style="{StaticResource UiDeleteButton}"
-                    Content=""
+
                     ToolTip="关闭管理窗口（继续在托盘运行）"
-                    shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True" ><local:VectorIcon Data="{StaticResource UiCloseGeometry}"/></Button>
             </Grid>
             <Grid
                 Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition
+                        x:Name="SidebarColumn"
                         Width="148" />
                     <ColumnDefinition
                         Width="*" />
@@ -494,8 +495,18 @@
                     BorderThickness="0,1,1,0">
                     <DockPanel
                         Margin="10,20,10,14">
+                        <Button x:Name="SidebarToggleButton" DockPanel.Dock="Top"
+                                Style="{StaticResource UiNavigationButton}" HorizontalContentAlignment="Left"
+                                Padding="12,7" Margin="0,0,0,12" MinHeight="34"
+                                AutomationProperties.Name="收起侧栏" Click="SidebarToggle_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <local:VectorIcon x:Name="SidebarToggleIcon" Data="{StaticResource UiSidebarCollapseGeometry}" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="SidebarToggleLabel" Text="收起侧栏"/>
+                            </StackPanel>
+                        </Button>
                         <Button
                             x:Name="SettingsButton"
+                            AutomationProperties.Name="设置"
                             Style="{StaticResource UiNavigationButton}"
                             DockPanel.Dock="Bottom"
                             HorizontalContentAlignment="Left"
@@ -505,12 +516,9 @@
                             ToolTip="常规设置、设备与账号同步">
                             <StackPanel
                                 Orientation="Horizontal">
+                                <local:VectorIcon x:Name="SettingsNavIcon" Data="{StaticResource UiSettingsGeometry}" Margin="0,0,10,0"/>
                                 <TextBlock
-                                    FontFamily="{StaticResource UiIconFont}"
-                                    Text=""
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center" />
-                                <TextBlock
+                                    x:Name="SettingsNavLabel"
                                     Text="设置" />
                             </StackPanel>
                         </Button>
@@ -523,13 +531,13 @@
                                     Background="{DynamicResource UiSelected}" />
                                 <Button
                                     x:Name="NavNotes"
+                                    AutomationProperties.Name="便利贴"
                                     Style="{StaticResource UiNavigationButton}"
-                                    Content="便利贴"
                                     HorizontalContentAlignment="Left"
                                     Padding="16,11"
                                     Background="Transparent"
                                     BorderThickness="0"
-                                    Click="NavNotes_Click" />
+                                    Click="NavNotes_Click"><StackPanel Orientation="Horizontal"><local:VectorIcon x:Name="NotesNavIcon" Data="{StaticResource UiNoteGeometry}" Margin="0,0,8,0"/><TextBlock x:Name="NotesNavLabel" Text="便利贴"/></StackPanel></Button>
                             </Grid>
                             <Grid>
                                 <Border
@@ -539,18 +547,18 @@
                                     Opacity="0" />
                                 <Button
                                     x:Name="NavTasks"
+                                    AutomationProperties.Name="任务清单"
                                     Style="{StaticResource UiNavigationButton}"
-                                    Content="任务清单"
                                     HorizontalContentAlignment="Left"
                                     Padding="16,11"
                                     Background="Transparent"
                                     BorderThickness="0"
-                                    Click="NavTasks_Click" />
+                                    Click="NavTasks_Click"><StackPanel Orientation="Horizontal"><local:VectorIcon x:Name="TasksNavIcon" Data="{StaticResource UiTasksGeometry}" Margin="0,0,8,0"/><TextBlock x:Name="TasksNavLabel" Text="任务清单"/></StackPanel></Button>
                             </Grid>
                             <Grid Margin="0,6,0,0">
                                 <Border x:Name="NavIndicatorArchive" CornerRadius="7" Background="{DynamicResource UiSelected}" Opacity="0"/>
-                                <Button x:Name="NavArchive" Style="{StaticResource UiNavigationButton}" Content="归档"
-                                        HorizontalContentAlignment="Left" Padding="16,11" Click="NavArchive_Click"/>
+                                <Button x:Name="NavArchive" Style="{StaticResource UiNavigationButton}" AutomationProperties.Name="归档"
+                                        HorizontalContentAlignment="Left" Padding="16,11" Click="NavArchive_Click"><StackPanel Orientation="Horizontal"><local:VectorIcon x:Name="ArchiveNavIcon" Data="{StaticResource UiArchiveGeometry}" Margin="0,0,8,0"/><TextBlock x:Name="ArchiveNavLabel" Text="归档"/></StackPanel></Button>
                             </Grid>
                         </StackPanel>
                     </DockPanel>
@@ -572,8 +580,8 @@
                             x:Name="AddNoteButton"
                             DockPanel.Dock="Right"
                             Style="{StaticResource UiPrimaryButton}"
-                            Content="＋ 新建"
-                            Padding="16,8" />
+                            AutomationProperties.Name="新建"
+                            Padding="16,8"><StackPanel Orientation="Horizontal"><local:VectorIcon Data="{StaticResource UiPlusGeometry}" Width="16" Height="16" Margin="0,0,6,0"/><TextBlock Text="新建"/></StackPanel></Button>
                         <ComboBox x:Name="ArchiveKindBox" DockPanel.Dock="Right" Visibility="Collapsed" Width="120"
                                   VerticalAlignment="Center" SelectionChanged="ArchiveKind_Changed">
                             <ComboBoxItem Content="便利贴"/>
@@ -611,13 +619,7 @@
                             Margin="0,0,8,0">
                             <DockPanel
                                 Margin="10,0">
-                                <TextBlock
-                                    DockPanel.Dock="Left"
-                                    Text=""
-                                    FontFamily="{StaticResource UiIconFont}"
-                                    Foreground="{DynamicResource UiMuted}"
-                                    Margin="0,0,8,0"
-                                    VerticalAlignment="Center" />
+                                <local:VectorIcon DockPanel.Dock="Left" Data="{StaticResource UiSearchGeometry}" Foreground="{DynamicResource UiMuted}" Margin="0,0,8,0"/>
                                 <TextBox
                                     x:Name="SearchBox"
                                     Foreground="{DynamicResource UiText}"
@@ -656,7 +658,7 @@
                                         Click="SortMenuItem_Click" />
                                 </ContextMenu>
                             </Button.ContextMenu>
-                            <Path Width="18" Height="18" Stretch="Uniform" Data="{StaticResource UiSortGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            <local:VectorIcon Data="{StaticResource UiSortGeometry}"/>
                         </Button>
                         <Button
                             x:Name="CardViewButton"
@@ -665,7 +667,7 @@
                             ToolTip="卡片视图"
                             Click="CardViewButton_Click"
                             Margin="0,0,4,0">
-                            <Path Width="18" Height="18" Stretch="Uniform" Data="{StaticResource UiGridGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round"/>
+                            <local:VectorIcon Data="{StaticResource UiGridGeometry}"/>
                         </Button>
                         <Button
                             x:Name="RowViewButton"
@@ -674,21 +676,21 @@
                             ToolTip="列表视图"
                             Click="RowViewButton_Click"
                             Margin="0,0,8,0">
-                            <Path Width="18" Height="18" Stretch="Uniform" Data="{StaticResource UiListGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <local:VectorIcon Data="{StaticResource UiListGeometry}"/>
                         </Button>
                         <Button
                             x:Name="DefaultAppearanceButton"
                             Grid.Column="4"
                             Style="{StaticResource UiToolbarButton}"
                             ToolTip="默认外观">
-                            <Path Width="18" Height="18" Stretch="Uniform" Data="{StaticResource UiPaletteGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            <local:VectorIcon Data="{StaticResource UiPaletteGeometry}"/>
                         </Button>
                         <Button
                             x:Name="ShowWindowsButton"
                             Grid.Column="5"
                             Style="{StaticResource UiToolbarButton}"
                             ToolTip="显示便签与清单（恢复各自的透明度和自动隐藏）">
-                            <Path Width="18" Height="18" Stretch="Uniform" Data="{StaticResource UiEyeGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round"/>
+                            <local:VectorIcon Data="{StaticResource UiEyeGeometry}"/>
                         </Button>
                     </Grid>
                     <Grid

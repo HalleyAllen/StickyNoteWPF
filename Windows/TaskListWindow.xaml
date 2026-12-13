@@ -99,19 +99,12 @@
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
-                        <TextBlock FontSize="10" Foreground="#FF999999"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="▶"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
-                                            <Setter Property="Text" Value="▼"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <local:VectorIcon Width="14" Height="14" Foreground="{Binding ElementName=Root, Path=List.TextColor}">
+                            <local:VectorIcon.Style><Style TargetType="local:VectorIcon" BasedOn="{StaticResource {x:Type local:VectorIcon}}">
+                                <Setter Property="Data" Value="{StaticResource UiChevronRightGeometry}"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding IsExpanded}" Value="True"><Setter Property="Data" Value="{StaticResource UiChevronDownGeometry}"/></DataTrigger></Style.Triggers>
+                            </Style></local:VectorIcon.Style>
+                        </local:VectorIcon>
                     </Button>
 
                     <CheckBox Grid.Column="1" VerticalAlignment="Center"
@@ -146,11 +139,11 @@
                     </TextBox>
 
                     <!-- 添加子任务 -->
-                    <Button Padding="0" FontFamily="{StaticResource UiIconFont}" Grid.Column="3" Content="&#xE710;" Width="22" Height="22"
+                    <Button Padding="0" Grid.Column="3" Width="22" Height="22"
                             Background="Transparent" BorderThickness="0" Cursor="Hand"
                             FontSize="12" ToolTip="添加子任务" VerticalAlignment="Center"
                             Foreground="{Binding ElementName=Root, Path=List.TextColor}"
-                            Click="AddSubTask_Click">
+                            Click="AddSubTask_Click"><local:VectorIcon Data="{StaticResource UiPlusGeometry}"/>
                         <Button.Style>
                             <Style TargetType="Button">
                                 <Setter Property="Visibility" Value="Visible"/>
@@ -164,11 +157,11 @@
                     </Button>
 
                     <!-- 删除任务 -->
-                    <Button Padding="0" FontFamily="{StaticResource UiIconFont}" Grid.Column="4" Content="&#xE74D;" Width="22" Height="22"
+                    <Button Padding="0" Grid.Column="4" Width="22" Height="22"
                             Background="Transparent" BorderThickness="0" Cursor="Hand"
                             FontSize="11" ToolTip="删除任务" VerticalAlignment="Center"
                             Foreground="{Binding ElementName=Root, Path=List.TextColor}"
-                            Click="DeleteTask_Click">
+                            Click="DeleteTask_Click"><local:VectorIcon Data="{StaticResource UiTrashGeometry}"/>
                         <Button.Style>
                             <Style TargetType="Button">
                                 <Setter Property="Visibility" Value="Visible"/>
@@ -218,50 +211,46 @@
                            TextTrimming="CharacterEllipsis" Text="任务清单"/>
 
                 <!-- 添加任务 -->
-                <Button Style="{StaticResource UiIconButton}" Padding="0" FontFamily="{StaticResource UiIconFont}" x:Name="AddTaskButton" Grid.Column="1" Content="&#xE710;"
+                <Button Style="{StaticResource UiIconButton}" Padding="0" x:Name="AddTaskButton" Grid.Column="1"
                         Width="32" Height="32" Background="Transparent"
                         Foreground="#FF222222" BorderThickness="0" Cursor="Hand"
                         FontSize="16" FontWeight="Bold" ToolTip="添加任务"
                         Click="AddTask_Click"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"><local:VectorIcon Data="{StaticResource UiPlusGeometry}"/></Button>
 
                 <!-- 锁定 -->
-                <Button Style="{StaticResource UiIconButton}" Padding="0" FontFamily="{StaticResource UiIconFont}" x:Name="LockButton" Grid.Column="2" Content="&#xE785;"
+                <Button Style="{StaticResource UiIconButton}" Padding="0" x:Name="LockButton" Grid.Column="2"
                         Width="32" Height="32" Background="Transparent"
                         Foreground="#FF222222" BorderThickness="0" Cursor="Hand"
                         FontSize="14" ToolTip="未锁定（点此锁定，锁定后不可编辑）"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"><local:VectorIcon x:Name="LockIcon" Data="{StaticResource UiUnlockGeometry}"/></Button>
 
                 <!-- 悬停显示 -->
-                <Button Style="{StaticResource UiIconButton}" Padding="0" FontFamily="{StaticResource UiIconFont}" x:Name="EyeButton" Grid.Column="3" Content="&#xED1A;"
+                <Button Style="{StaticResource UiIconButton}" Padding="0" x:Name="EyeButton" Grid.Column="3"
                         Width="32" Height="32" Background="Transparent"
                         Foreground="#FF222222" BorderThickness="0" Cursor="Hand"
                         FontSize="14" ToolTip="始终显示（点此开启悬停）"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"><local:VectorIcon x:Name="HoverIcon" Data="{StaticResource UiEyeGeometry}"/></Button>
 
                 <!-- 设置 -->
-                <Button Style="{StaticResource UiIconButton}" Padding="0" FontFamily="{StaticResource UiIconFont}" x:Name="SettingsButton" Grid.Column="4" Content="&#xE713;"
+                <Button Style="{StaticResource UiIconButton}" Padding="0" x:Name="SettingsButton" Grid.Column="4"
                         Width="32" Height="32" Background="Transparent"
                         Foreground="#FF222222" BorderThickness="0" Cursor="Hand"
                         FontSize="15" ToolTip="设置"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"><local:VectorIcon Data="{StaticResource UiSettingsGeometry}"/></Button>
 
                 <Button x:Name="OtherButton" Grid.Column="5" Style="{StaticResource UiToolbarButton}" Width="32" Height="32" ToolTip="其他：任务模板与显示设置" Click="OtherButton_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button.ContextMenu><ContextMenu Style="{StaticResource UiSortMenu}" Placement="Bottom" VerticalOffset="6" Opened="OtherMenu_Opened">
                         <MenuItem x:Name="WeeklyTemplateMenu" Header="应用一周任务模板" ToolTip="每张清单只应用一次；已有任务归入今天的分组" Click="WeeklyTemplate_Click"/>
                         <MenuItem x:Name="ShowCompletedMenu" Header="显示已完成任务" IsCheckable="True" Click="ShowCompletedMenu_Click"/>
                     </ContextMenu></Button.ContextMenu>
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="3" Height="3" Margin="0,0,3,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                        <Ellipse Width="3" Height="3" Margin="0,0,3,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                        <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                    </StackPanel>
+                    <local:VectorIcon Data="{StaticResource UiMoreGeometry}"/>
                 </Button>
                 <!-- 关闭 -->
-                <Button Style="{StaticResource UiIconButton}" Padding="0" FontFamily="{StaticResource UiIconFont}" x:Name="CloseButton" Grid.Column="6" Content="&#xE8BB;"
+                <Button Style="{StaticResource UiIconButton}" Padding="0" x:Name="CloseButton" Grid.Column="6"
                         Width="40" Height="32" Background="Transparent"
                         Foreground="#FF222222" BorderThickness="0" Cursor="Hand"
-                        FontSize="14" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        FontSize="14" shell:WindowChrome.IsHitTestVisibleInChrome="True"><local:VectorIcon Data="{StaticResource UiCloseGeometry}"/></Button>
             </Grid>
 
             <!-- 任务列表 -->

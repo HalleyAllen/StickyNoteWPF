@@ -1,0 +1,12 @@
+UI icons: Lucide 0.468.0
+Source: https://github.com/lucide-icons/lucide/tree/0.468.0/icons
+License: LICENSE-LUCIDE.txt in this directory.
+
+Original SVG files are retained in Lucide/ for attribution and maintenance.
+Their shapes are converted to frozen WPF Geometry resources in Themes/Icons.xaml.
+Each SVG path starts in its own coordinate space; preserve that origin when
+combining relative SVG paths into a single WPF Geometry.
+
+VectorIcon renders all shapes on the same 24 x 24 canvas with rounded strokes.
+It inherits the button foreground and scales with the WPF DPI-aware layout.
+No system icon font or runtime network request is required.

@@ -3,10 +3,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Light.xaml"/>
+        <ResourceDictionary Source="Icons.xaml"/>
         <ResourceDictionary Source="NoteTextBox.xaml"/>
     </ResourceDictionary.MergedDictionaries>
-    <FontFamily
-        x:Key="UiIconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <Style
         x:Key="UiButton"
         TargetType="Button">
@@ -104,9 +103,6 @@
         TargetType="Button"
         BasedOn="{StaticResource UiButton}">
         <Setter
-            Property="FontFamily"
-            Value="{StaticResource UiIconFont}" />
-        <Setter
             Property="FontSize"
             Value="15" />
         <Setter
@@ -129,12 +125,7 @@
             Value="{Binding ToolTip, RelativeSource={RelativeSource Self}, TargetNullValue='', FallbackValue=''}" />
     </Style>
     <!-- 工具栏使用几何图形，不依赖系统图标字体的私用字符映射。 -->
-    <Geometry x:Key="UiGridGeometry">M2,2 H8 V8 H2 Z M12,2 H18 V8 H12 Z M2,12 H8 V18 H2 Z M12,12 H18 V18 H12 Z</Geometry>
-    <Geometry x:Key="UiListGeometry">M6,4 H18 M6,10 H18 M6,16 H18 M2,4 H2.2 M2,10 H2.2 M2,16 H2.2</Geometry>
-    <Geometry x:Key="UiPaletteGeometry">M10,2 C5.6,2 2,5.6 2,10 C2,14.4 5.6,18 10,18 H11.2 C12.5,18 13.1,16.4 12.2,15.5 C11.5,14.8 12,13.5 13,13.5 H15 C17,13.5 18,12 18,10 C18,5.6 14.4,2 10,2 Z M6,7 H6.2 M10,5.5 H10.2 M14,7 H14.2 M5.5,11 H5.7</Geometry>
-    <Geometry x:Key="UiEyeGeometry">M1,10 C5,2 15,2 19,10 C15,18 5,18 1,10 Z M13,10 A3,3 0 1 1 7,10 A3,3 0 1 1 13,10</Geometry>
     <!-- Lucide arrow-down-wide-narrow，ISC 许可见 Resources/Icons/LICENSE-LUCIDE.txt。 -->
-    <Geometry x:Key="UiSortGeometry">M3,16 L7,20 L11,16 M7,20 V4 M11,4 H21 M11,8 H18 M11,12 H15</Geometry>
     <Style x:Key="UiToolbarButton" TargetType="Button" BasedOn="{StaticResource UiButton}">
         <Setter Property="Width" Value="34"/>
         <Setter Property="Height" Value="34"/>

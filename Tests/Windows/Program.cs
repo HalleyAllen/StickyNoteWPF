@@ -68,6 +68,8 @@ internal static class Program
             });
             app.DispatcherUnhandledException += (_, e) => ReportError(e.Exception);
             RunCheck("templates and opacity", () => CheckTemplatesAndOpacity(app));
+            RunCheck("vector icon states", CheckVectorIconStates);
+            RunCheck("collapsible sidebar", () => CheckSidebar(app));
             RunCheck("show restores preferences", () => CheckShowRestoresPreferences(app));
             RunCheck("modeless settings", () => CheckModelessSettings(app));
             RunCheck("archive lifecycle", () => CheckArchiveLifecycle(app));
@@ -380,6 +382,113 @@ internal static class Program
             manager.Close();
         }
         Console.WriteLine("PASS: home filters loaded tasks before opening, survives closing, updates live and keeps archives complete.");
+    }
+
+    private static void CheckVectorIconStates()
+    {
+        foreach (var name in new[] { "Close", "Minimize", "Plus", "Trash", "Search", "Settings", "Eye", "EyeOff",
+            "Lock", "Unlock", "Palette", "Grid", "List", "Tasks", "Note", "Archive", "Restore", "ChevronRight", "ChevronDown", "More", "Sort", "Pencil" })
+        {
+            var data = (Geometry)App.Current.FindResource("Ui" + name + "Geometry");
+            var bounds = data.Bounds;
+            Check(data.IsFrozen && !bounds.IsEmpty && bounds.Left >= 0 && bounds.Top >= 0 && bounds.Right <= 24 && bounds.Bottom <= 24,
+                "Vector icon is mutable or extends beyond its shared canvas: " + name);
+        }
+        foreach (Window window in new Window[]
+        {
+            new StickyNoteWindow(new StickyNoteModel { TextColor = "#FFEEDDCC" }),
+            new TaskListWindow(new TaskListModel { TextColor = "#FFEEDDCC" })
+        })
+        {
+            try
+            {
+                window.Show(); window.UpdateLayout();
+                var locked = (VectorIcon)window.FindName("LockIcon");
+                var hover = (VectorIcon)window.FindName("HoverIcon");
+                Check(locked.Data == App.Current.FindResource("UiUnlockGeometry") && hover.Data == App.Current.FindResource("UiEyeGeometry"),
+                    "Initial icon states do not reflect the model.");
+                Check(((SolidColorBrush)locked.Foreground).Color == Color.FromRgb(0xEE, 0xDD, 0xCC),
+                    "Vector icon failed to inherit the button's custom text color.");
+                var path = VisualDescendants(locked).OfType<System.Windows.Shapes.Path>().Single();
+                Check(path.Data == locked.Data && path.ActualWidth > 0 && locked.ActualWidth == 18,
+                    "The shared vector template failed to render.");
+                ((Button)window.FindName("LockButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                ((Button)window.FindName("EyeButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(locked.Data == App.Current.FindResource("UiLockGeometry") && hover.Data == App.Current.FindResource("UiEyeOffGeometry"),
+                    "Lock or hover toggles replaced their icon controls or failed to update.");
+                ((Button)window.FindName("LockButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                ((Button)window.FindName("EyeButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(locked.Data == App.Current.FindResource("UiUnlockGeometry") && hover.Data == App.Current.FindResource("UiEyeGeometry"),
+                    "Turning a state off failed to restore its icon.");
+            }
+            finally { window.Close(); }
+        }
+        Console.WriteLine("PASS: frozen icon canvas, rendered geometry, inherited color and lock/hover state transitions.");
+    }
+
+    private static void CheckSidebar(App app)
+    {
+        var original = app.Settings.SidebarCollapsed;
+        var notes = (System.Collections.ObjectModel.ObservableCollection<StickyNoteModel>)app.Notes;
+        var model = new StickyNoteModel { Title = "sidebar note", Text = "sidebar content" };
+        notes.Add(model);
+        app.Settings.SidebarCollapsed = false;
+        var manager = new MainWindow();
+        try
+        {
+            manager.Show(); manager.UpdateLayout();
+            var toggle = (Button)manager.FindName("SidebarToggleButton");
+            var column = (ColumnDefinition)manager.FindName("SidebarColumn");
+            var list = (ListBox)manager.FindName("NoteList");
+            var source = list.ItemsSource;
+            ((TextBox)manager.FindName("SearchBox")).Text = "sidebar";
+            manager.RefreshLists();
+            list.SelectedItem = model;
+            var originalWidth = list.ActualWidth;
+            toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            manager.UpdateLayout();
+            Check(app.Settings.SidebarCollapsed && column.ActualWidth == 64 && list.ActualWidth > originalWidth
+                && list.SelectedItem == model && ReferenceEquals(source, list.ItemsSource)
+                && ((TextBox)manager.FindName("SearchBox")).Text == "sidebar",
+                "Collapsing changed the selection/search or failed to reclaim content width.");
+            foreach (var name in new[] { "Notes", "Tasks", "Archive", "Settings" })
+            {
+                Check(((TextBlock)manager.FindName(name + "NavLabel")).Visibility == Visibility.Collapsed,
+                    "Collapsed sidebar retained its text label.");
+                var icon = (VectorIcon)manager.FindName(name + "NavIcon");
+                Check(Math.Abs(icon.ActualWidth - 18) < 1 && icon.Margin == new Thickness(0),
+                    $"Collapsed navigation clipped or offset {name}: width={icon.ActualWidth}, margin={icon.Margin}.");
+            }
+            Check(System.Windows.Automation.AutomationProperties.GetName(toggle) == "展开侧栏", "Toggle has no state-specific accessible name.");
+            Check(!AppSettings.Parse("{}").SidebarCollapsed
+                && AppSettings.Parse(System.Text.Json.JsonSerializer.Serialize(app.Settings)).SidebarCollapsed,
+                "Sidebar preference fails old-settings compatibility or round-trip storage.");
+            var reopened = new MainWindow();
+            try
+            {
+                reopened.Show(); reopened.UpdateLayout();
+                Check(((ColumnDefinition)reopened.FindName("SidebarColumn")).ActualWidth == 64,
+                    "A reopened manager did not restore the sidebar preference.");
+            }
+            finally { reopened.Close(); }
+            manager.Width = manager.MinWidth;
+            manager.Height = manager.MinHeight;
+            foreach (var page in new[] { "NavTasks", "NavArchive", "NavNotes" })
+            {
+                ((Button)manager.FindName(page)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                manager.UpdateLayout();
+                Check(column.ActualWidth == 64 && ((FrameworkElement)manager.FindName("SearchBox")).ActualWidth > 0,
+                    "Navigation or small-window layout broke while the sidebar was collapsed.");
+            }
+            for (int i = 0; i < 6; i++) toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            manager.UpdateLayout();
+            Check(column.ActualWidth == 148 && !app.Settings.SidebarCollapsed
+                && ((TextBlock)manager.FindName("NotesNavLabel")).Visibility == Visibility.Visible,
+                "Repeated toggles failed to restore the original sidebar.");
+        }
+        finally { manager.Close(); notes.Remove(model); app.Settings.SidebarCollapsed = original; }
+        Console.WriteLine("PASS: collapsible sidebar, retained navigation/search/selection, old/new settings and reopen state.");
     }
 
     private static void CheckHoverTimers()

@@ -12,6 +12,8 @@ using System.Windows.Media.Animation;
 using StickyNoteWPF.Models;
 using StickyNoteWPF.Services;
 using Control = System.Windows.Controls.Control;
+using Button = System.Windows.Controls.Button;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
 
 namespace StickyNoteWPF;
 
@@ -40,6 +42,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplySidebarState();
         _noteView = new ListCollectionView((IList)App.Current.Notes);
         _taskView = new ListCollectionView((IList)App.Current.TaskLists);
         _noteView.Filter = item => item is StickyNoteModel note && note.IsArchived == _showArchive &&
@@ -88,6 +91,40 @@ public partial class MainWindow : Window
             var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
             source.AddHook(WndProc);
         };
+    }
+
+    private void SidebarToggle_Click(object sender, RoutedEventArgs e)
+    {
+        App.Current.Settings.SidebarCollapsed = !App.Current.Settings.SidebarCollapsed;
+        ApplySidebarState();
+        App.Current.Settings.Save();
+    }
+
+    private void ApplySidebarState()
+    {
+        var collapsed = App.Current.Settings.SidebarCollapsed;
+        SidebarColumn.Width = new GridLength(collapsed ? 64 : 148);
+        SetNavigationMode(NavNotes, NotesNavIcon, NotesNavLabel, false);
+        SetNavigationMode(NavTasks, TasksNavIcon, TasksNavLabel, false);
+        SetNavigationMode(NavArchive, ArchiveNavIcon, ArchiveNavLabel, false);
+        SetNavigationMode(SettingsButton, SettingsNavIcon, SettingsNavLabel, true);
+        SidebarToggleLabel.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarToggleIcon.Margin = collapsed ? new Thickness(0) : new Thickness(0, 0, 8, 0);
+        SidebarToggleIcon.SetResourceReference(VectorIcon.DataProperty,
+            collapsed ? "UiSidebarExpandGeometry" : "UiSidebarCollapseGeometry");
+        SidebarToggleButton.HorizontalContentAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        SidebarToggleButton.Padding = collapsed ? new Thickness(0, 7, 0, 7) : new Thickness(12, 7, 12, 7);
+        System.Windows.Automation.AutomationProperties.SetName(SidebarToggleButton, collapsed ? "展开侧栏" : "收起侧栏");
+
+        void SetNavigationMode(Button button, VectorIcon icon, TextBlock label, bool settings)
+        {
+            label.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            icon.Margin = collapsed ? new Thickness(0) : new Thickness(0, 0, settings ? 10 : 8, 0);
+            button.HorizontalContentAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+            button.Padding = collapsed ? new Thickness(0, 11, 0, 11)
+                : settings ? new Thickness(12, 10, 12, 10) : new Thickness(16, 11, 16, 11);
+            button.MinHeight = 42;
+        }
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)

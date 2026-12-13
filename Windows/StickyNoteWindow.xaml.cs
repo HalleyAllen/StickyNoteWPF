@@ -130,7 +130,7 @@ public partial class StickyNoteWindow : Window
     // 根据当前便签的 IsLocked 刷新锁图标与文本框只读状态
     private void ApplyLockState()
     {
-        LockButton.Content = Note.IsLocked ? "\uE72E" : "\uE785";
+        LockIcon.SetResourceReference(VectorIcon.DataProperty, Note.IsLocked ? "UiLockGeometry" : "UiUnlockGeometry");
         LockButton.ToolTip = Note.IsLocked ? "已锁定（点此解锁，解锁后可编辑）" : "未锁定（点此锁定，锁定后不可编辑）";
         NoteTextBox.IsReadOnly = Note.IsLocked;
         ListButton.IsEnabled = !Note.IsLocked;
@@ -140,7 +140,7 @@ public partial class StickyNoteWindow : Window
     // 根据当前便签的 HoverToShow 应用悬停显隐状态，并刷新眼睛图标
     private void ApplyHoverState()
     {
-        EyeButton.Content = Note.HoverToShow ? "\uE890" : "\uED1A";
+        HoverIcon.SetResourceReference(VectorIcon.DataProperty, Note.HoverToShow ? "UiEyeOffGeometry" : "UiEyeGeometry");
         EyeButton.ToolTip = Note.HoverToShow ? "鼠标移入才显示（点此关闭）" : "始终显示（点此开启悬停）";
         if (!IsVisible)
         {

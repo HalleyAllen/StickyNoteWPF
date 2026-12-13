@@ -103,9 +103,9 @@ public static class AppearanceHelper
             BorderBrush = new SolidColorBrush(isCustom ? Colors.Black : Colors.Gray),
             Cursor = System.Windows.Input.Cursors.Hand
         };
-        custom.Child = new TextBlock
+        custom.Child = new VectorIcon
         {
-            Text = "✎", FontSize = 14,
+            Data = (Geometry)panel.FindResource("UiPencilGeometry"), Width = 16, Height = 16,
             HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
             VerticalAlignment = System.Windows.VerticalAlignment.Center,
             Foreground = new SolidColorBrush(isCustom ? GetContrastColor(cc) : Colors.Gray)
