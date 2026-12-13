@@ -4,7 +4,13 @@
 
 独立的 ASP.NET Core / .NET 10 服务，SQLite 保存账号、登录会话和每个账号的最新数据快照。支持 Windows、Linux 和 Docker。PC 客户端不需要登录即可离线使用；联网同步需要同时提供服务器连接密钥和账号登录凭据。
 
+## 网页账号管理
+
+首次管理员初始化、HTTPS 部署、权限说明与操作步骤见 [网页管理后台说明](WEB-ADMIN.md)。页面入口为 `/account.html`；Windows 客户端协议保持不变。
+
 ## 本机运行
+
+快速试用中文网页后台可在仓库根目录执行 `pwsh -File Server/start-local-test.ps1`（需要 PowerShell 7 和 .NET 10 SDK）。脚本使用独立测试数据，自动初始化测试管理员并显示登录信息；按 Ctrl+C 停止。参数与自动冒烟检查见 [一键本地测试](WEB-ADMIN.md#一键本地测试)。
 
 需要 .NET 10 SDK。在项目根目录的 PowerShell 中执行：
 
@@ -50,6 +56,8 @@ sync.example.com {
 | `Sync__ServerKey` | 至少 32 字节的随机连接密钥，必填 | 无 |
 | `Sync__DataDirectory` | SQLite 数据目录 | 服务内容根目录下的 `data` |
 | `Sync__AllowRegistration` | 是否允许新注册；关闭后已有账号仍可登录 | `true` |
+| `Sync__WebCookieSecure` | 网页 Cookie 强制 HTTPS；仅回环地址开发可设 false | `true` |
+| `Sync__AdminUsername` / `Sync__AdminPassword` | 仅 `--initialize-admin` 命令读取，初始化后移除密码 | 无 |
 | `ASPNETCORE_URLS` | 直接运行时的监听地址 | ASP.NET Core 默认值 |
 
 Docker 中通过 `.env` 的 `ALLOW_REGISTRATION=false` 关闭注册，然后执行 `docker compose up -d`。更换连接密钥后重启，所有客户端都需要更新密钥。公开 `/health` 只返回存活状态；全部 `/api` 接口均要求密钥。
@@ -69,11 +77,11 @@ Docker 中通过 `.env` 的 `ALLOW_REGISTRATION=false` 关闭注册，然后执�
 
 ## 账号与数据保护
 
-密码使用 ASP.NET Core Identity 的带盐密码哈希；会话使用 256 位随机 token，数据库只保存 token 的 SHA-256 摘要，30 天到期。退出登录会撤销当前会话；离线退出只能清除客户端登录，远端会话等待到期。
+密码使用 ASP.NET Core Identity 的带盐密码哈希；会话使用 256 位随机 token，数据库只保存 token 的 SHA-256 摘要，客户端会话 30 天到期，网页会话 8 小时到期。退出登录会撤销当前会话；离线退出只能清除客户端登录，远端会话等待到期。
 
 PC 端服务器密钥和会话 token 使用 Windows DPAPI 当前用户保护，保存在 `%LOCALAPPDATA%\StickyNoteWPF\sync.json`，不保存账号密码。请勿把这个文件复制到其他用户或设备上作为登录迁移。
 
-这是服务器可读的同步存储，未实现端到端加密。服务器运营者可以读取所托管的便签和清单，所以请连接信任的服务。首版提供注册、登录、退出；尚无邮箱、找回密码、账号删除或管理后台。
+这是服务器可读的同步存储，未实现端到端加密。服务器运营者可以读取所托管的便签和清单，所以请连接信任的服务。现已提供中文网页账号管理后台、管理员初始化、账号禁用/重置密码/删除及会话管理；普通用户可以自助改密和撤销会话。没有邮箱找回密码功能。完整部署与首次初始化步骤见 [网页管理后台说明](WEB-ADMIN.md)。
 
 ## 备份、恢复与升级
 
@@ -105,6 +113,6 @@ dotnet build StickyNoteWPF.slnx -m:1
 dotnet run --project Tests/StickyNote.Sync.Tests.csproj --no-build
 ```
 
-测试启动临时 localhost 服务器，使用随机密钥、独立账号和 `Tests/TestResults` 下的临时 SQLite 数据库，不读写日常使用的便签。覆盖客户端同步往返、账号隔离、并发冲突、注销、重启持久化与认证限流。
+测试启动临时 localhost 服务器，使用随机密钥、独立账号和 `Tests/TestResults` 下的临时 SQLite 数据库，不读写日常使用的便签。覆盖客户端同步往返、账号隔离、并发冲突、注销、重启持久化与认证限流，以及网页权限隔离、防伪保护、旧数据库迁移、账号管理和会话失效。
 
 实现参考：[ASP.NET Core Minimal API 安全](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/security?view=aspnetcore-10.0)、[ASP.NET Core 限流](https://learn.microsoft.com/aspnet/core/performance/rate-limit?view=aspnetcore-10.0)、[Microsoft.Data.Sqlite](https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.13)。

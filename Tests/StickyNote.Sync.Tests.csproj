@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Remove="VisualPreview\**\*.cs;Windows\**\*.cs;*Tests.cs" />
     <Compile Include="PeerTests.cs" />
+    <Compile Include="WebAdminTests.cs" />
     <ProjectReference Include="..\Server\StickyNote.Sync.Server.csproj" />
     <Compile Include="..\Windows\Services\SyncClient.cs" Link="SyncClient.cs" />
   </ItemGroup>
