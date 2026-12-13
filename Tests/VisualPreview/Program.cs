@@ -47,6 +47,9 @@ internal static class Program
         {
             manager.Show();
             Render(manager, "manager-cards");
+            Click(manager, "SidebarToggleButton"); Render(manager, "sidebar-collapsed-light");
+            Click(manager, "SidebarToggleButton");
+            RenderIconGallery("icons-light");
             CheckSortLayout(manager);
             CheckCreateButtonLayout(manager);
             var noteList = (ListBox)manager.FindName("NoteList");
@@ -218,6 +221,9 @@ internal static class Program
                 throw new InvalidOperationException("主题设置必须可保存，旧配置默认使用浅色。");
             StickyNoteWPF.Services.ThemeManager.Apply(true);
             Render(manager, "dark-manager-cards");
+            Click(manager, "SidebarToggleButton"); Render(manager, "sidebar-collapsed-dark");
+            Click(manager, "SidebarToggleButton");
+            RenderIconGallery("icons-dark");
             CheckDarkSelectionContrast(manager, list);
             CheckCreateButtonLayout(manager);
             if (((SolidColorBrush)manager.Background).Color == originalCanvas)
@@ -496,6 +502,32 @@ internal static class Program
             return null;
         }
     }
+    private static void RenderIconGallery(string name)
+    {
+        var root = new DockPanel();
+        var heading = new TextBlock { Text = "统一矢量图标 · 24 单位画布", FontSize = 20,
+            Margin = new Thickness(20, 18, 20, 10) };
+        DockPanel.SetDock(heading, Dock.Top); root.Children.Add(heading);
+        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 8, Margin = new Thickness(12) };
+        foreach (var (key, label) in new[] { ("Note", "便利贴"), ("Tasks", "待办"), ("Archive", "归档"), ("Restore", "恢复"),
+            ("Search", "搜索"), ("Sort", "排序"), ("Grid", "卡片"), ("List", "列表"), ("Palette", "外观"), ("Settings", "设置"),
+            ("Plus", "添加"), ("Trash", "删除"), ("Lock", "锁定"), ("Unlock", "解锁"), ("Eye", "始终显示"), ("EyeOff", "自动隐藏"),
+            ("ChevronRight", "折叠"), ("ChevronDown", "展开"), ("More", "其他"), ("Pencil", "自定义颜色"), ("Minimize", "最小化"), ("Close", "关闭") })
+        {
+            var tile = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            tile.Children.Add(new VectorIcon { Data = (Geometry)App.Current.FindResource("Ui" + key + "Geometry"),
+                Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Center });
+            tile.Children.Add(new TextBlock { Text = label, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 10, 0, 0) });
+            grid.Children.Add(tile);
+        }
+        root.Children.Add(grid);
+        var window = new Window { Width = 760, Height = 330, WindowStyle = WindowStyle.None, Content = root };
+        window.SetResourceReference(Control.BackgroundProperty, "UiCanvas");
+        window.SetResourceReference(Control.ForegroundProperty, "UiText");
+        RenderWindow(window, name);
+    }
+
     private static void RenderWindow(Window window, string name)
     {
         PlaceOffscreen(window);

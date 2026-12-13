@@ -83,7 +83,7 @@ public partial class TaskListWindow : Window
 
     private void ApplyLockState()
     {
-        LockButton.Content = List.IsLocked ? "\uE72E" : "\uE785";
+        LockIcon.SetResourceReference(VectorIcon.DataProperty, List.IsLocked ? "UiLockGeometry" : "UiUnlockGeometry");
         LockButton.ToolTip = List.IsLocked ? "已锁定（点此解锁，解锁后可编辑）" : "未锁定（点此锁定，锁定后不可编辑）";
 
         // 锁定：仅关闭编辑（文本框只读）、隐藏删除与添加按钮；勾选仍可用
@@ -99,7 +99,7 @@ public partial class TaskListWindow : Window
 
     private void ApplyHoverState()
     {
-        EyeButton.Content = List.HoverToShow ? "\uE890" : "\uED1A";
+        HoverIcon.SetResourceReference(VectorIcon.DataProperty, List.HoverToShow ? "UiEyeOffGeometry" : "UiEyeGeometry");
         if (!IsVisible)
         {
             StopHoverTimer();

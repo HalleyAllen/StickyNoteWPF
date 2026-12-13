@@ -16,6 +16,7 @@ public class AppSettings
     public bool StartupWithWindows { get; set; }
     public bool GlobalTopmost { get; set; } = true;
     public bool DarkMode { get; set; }
+    public bool SidebarCollapsed { get; set; }
 
     // 全局快捷键：仅隐藏/显示便签与清单，如 "F1" 或 "Ctrl+Alt+H"；空字符串表示未设置
     public string ToggleWindowsHotKey { get; set; } = string.Empty;

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using StickyNote.Sync.Server;
 using StickyNoteWPF.Sync;
@@ -20,16 +21,42 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.NumberHandling = SnapshotTools.Json.NumberHandling;
 });
 builder.Services.AddSingleton<SyncDatabase>();
+var dataDirectory = Path.GetFullPath(builder.Configuration["Sync:DataDirectory"] ?? "data", builder.Environment.ContentRootPath);
+builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "keys"))).SetApplicationName("StickyNote.Sync");
+// Secure is applied by CookiePolicy at response time so HTTPS-terminating proxies
+// can use an internal HTTP connection without trusting arbitrary forwarded headers.
+builder.Services.AddAntiforgery(o =>
+{
+    o.HeaderName = "X-CSRF-Token";
+    o.Cookie.Name = "StickyNote.Csrf";
+    o.Cookie.SameSite = SameSiteMode.Strict;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.None;
+});
 builder.Services.AddSingleton<IPasswordHasher<string>, PasswordHasher<string>>();
 builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 210000);
 builder.Services.AddRateLimiter(options =>
 {
+    options.AddPolicy("web-auth", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 var app = builder.Build();
+if (args.Contains("--initialize-admin"))
+{
+    var name = builder.Configuration["Sync:AdminUsername"];
+    var password = builder.Configuration["Sync:AdminPassword"];
+    if (!AccountWeb.Valid(name, password)) throw new InvalidOperationException("Set Sync__AdminUsername (3-40 ASCII letters/digits/_/-) and Sync__AdminPassword (10-128 characters).");
+    var db = app.Services.GetRequiredService<SyncDatabase>();
+    var hasher = app.Services.GetRequiredService<IPasswordHasher<string>>();
+    if (!db.CreateUser(new(Guid.NewGuid().ToString("N"), name!, hasher.HashPassword(name!, password!)), bootstrap: true))
+        throw new InvalidOperationException("Initialization refused: an administrator or this username already exists. No account was changed.");
+    Console.WriteLine("Administrator initialized. Remove Sync__AdminPassword from the environment before starting the service.");
+    return;
+}
 // 初始化数据库及权限错误在启动时暴露。
 _ = app.Services.GetRequiredService<SyncDatabase>();
 app.UseExceptionHandler(error => error.Run(async context =>
@@ -68,6 +95,7 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseRateLimiter();
+app.MapAccountWeb();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 app.MapPost("/api/auth/register", (Credentials input, SyncDatabase db, IPasswordHasher<string> hasher, IConfiguration config) =>
@@ -86,8 +114,9 @@ app.MapPost("/api/auth/login", (Credentials input, SyncDatabase db, IPasswordHas
     if (!ValidCredentials(input)) return Results.Json(new ApiError("用户名或密码错误。"), statusCode: 401);
     var user = db.FindUser(input.Username);
     var result = hasher.VerifyHashedPassword(input.Username, user?.PasswordHash ?? dummyHash, input.Password);
-    return user is not null && result != PasswordVerificationResult.Failed
-        ? Results.Ok(db.CreateSession(user)) : Results.Json(new ApiError("用户名或密码错误。"), statusCode: 401);
+    var session = user is { Disabled: false } && result != PasswordVerificationResult.Failed
+        ? db.CreateSession(user) : null;
+    return session is not null ? Results.Ok(session) : Results.Json(new ApiError("用户名或密码错误。"), statusCode: 401);
 }).RequireRateLimiting("auth");
 app.MapPost("/api/auth/logout", (HttpContext context, SyncDatabase db) =>
 {

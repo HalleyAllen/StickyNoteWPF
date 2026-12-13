@@ -180,6 +180,7 @@ try
         if (last == HttpStatusCode.TooManyRequests) break;
     }
     Check(last == HttpStatusCode.TooManyRequests, "登录请求限流");
+    await WebAdminTests.RunAsync(Check, serverDll, root);
     Console.WriteLine($"全部 {checks} 项检查通过。");
 }
 finally { await Stop(); }

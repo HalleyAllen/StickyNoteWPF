@@ -1,6 +1,7 @@
 <Window x:Class="StickyNoteWPF.StickyNoteSettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:StickyNoteWPF"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
@@ -30,10 +31,10 @@
                 <TextBlock Grid.Column="0" Text="便签设置" Foreground="{DynamicResource UiText}"
                            FontSize="15" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="12,0,0,0"/>
-                <Button x:Name="CloseButton" Grid.Column="1" Style="{StaticResource UiIconButton}" Content="&#xE8BB;"
+                <Button x:Name="CloseButton" Grid.Column="1" Style="{StaticResource UiIconButton}"
                         Width="40" Height="40" Background="Transparent"
                         Foreground="{DynamicResource UiText}" BorderThickness="0" Cursor="Hand"
-                        FontSize="15" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        FontSize="15" shell:WindowChrome.IsHitTestVisibleInChrome="True"><local:VectorIcon Data="{StaticResource UiCloseGeometry}"/></Button>
             </Grid>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
