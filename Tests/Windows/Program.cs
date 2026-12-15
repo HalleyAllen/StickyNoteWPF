@@ -72,6 +72,7 @@ internal static class Program
             RunCheck("collapsible sidebar", () => CheckSidebar(app));
             RunCheck("show restores preferences", () => CheckShowRestoresPreferences(app));
             RunCheck("modeless settings", () => CheckModelessSettings(app));
+            RunCheck("peer firewall guidance", PeerFirewallChecks.Run);
             RunCheck("archive lifecycle", () => CheckArchiveLifecycle(app));
             RunCheck("home completion filter", () => CheckHomeCompletionFilter(app));
             RunCheck("hover timers", CheckHoverTimers);

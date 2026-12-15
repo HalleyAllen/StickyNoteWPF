@@ -5,8 +5,8 @@
     xmlns:local="clr-namespace:StickyNoteWPF"
     xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
     Title="便利贴管理"
-    Width="860"
-    Height="600"
+    Width="960"
+    Height="680"
     MinWidth="620"
     MinHeight="420"
     WindowStartupLocation="CenterScreen"
@@ -19,6 +19,8 @@
     Background="{DynamicResource UiCanvas}"
     Icon="pack://application:,,,/StickyNote;component/Resources/StickyNote.png">
     <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Themes/Workspace.xaml"/></ResourceDictionary.MergedDictionaries>
         <local:CardBrushConverter x:Key="CardBrush"/>
         <local:NotePreviewConverter x:Key="NotePreview"/>
         <local:TitleFallbackConverter
@@ -423,6 +425,7 @@
                 </Grid>
             </Border>
         </DataTemplate>
+    </ResourceDictionary>
     </Window.Resources>
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome
@@ -443,7 +446,7 @@
             </Grid.RowDefinitions>
             <Grid
                 x:Name="TitleBar"
-                Background="{DynamicResource UiSurface}">
+                Background="{DynamicResource UiCanvas}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition
                         Width="*" />
@@ -462,7 +465,7 @@
                         Height="20"
                         Margin="0,0,10,0" />
                     <TextBlock
-                        Text="我的便利贴"
+                        Text="StickyNote"
                         FontWeight="SemiBold" />
                 </StackPanel>
                 <Button
@@ -492,11 +495,11 @@
                 <Border
                     Background="{DynamicResource UiSidebar}"
                     BorderBrush="{DynamicResource UiLine}"
-                    BorderThickness="0,1,1,0">
+                    BorderThickness="0">
                     <DockPanel
                         Margin="10,20,10,14">
                         <Button x:Name="SidebarToggleButton" DockPanel.Dock="Top"
-                                Style="{StaticResource UiNavigationButton}" HorizontalContentAlignment="Left"
+                                Style="{StaticResource WorkspaceNavigation}" HorizontalContentAlignment="Left"
                                 Padding="12,7" Margin="0,0,0,12" MinHeight="34"
                                 AutomationProperties.Name="收起侧栏" Click="SidebarToggle_Click">
                             <StackPanel Orientation="Horizontal">
@@ -507,7 +510,7 @@
                         <Button
                             x:Name="SettingsButton"
                             AutomationProperties.Name="设置"
-                            Style="{StaticResource UiNavigationButton}"
+                            Style="{StaticResource WorkspaceNavigation}"
                             DockPanel.Dock="Bottom"
                             HorizontalContentAlignment="Left"
                             Background="Transparent"
@@ -527,12 +530,12 @@
                                 Margin="0,0,0,6">
                                 <Border
                                     x:Name="NavIndicatorNotes"
-                                    CornerRadius="7"
+                                    CornerRadius="10"
                                     Background="{DynamicResource UiSelected}" />
                                 <Button
                                     x:Name="NavNotes"
                                     AutomationProperties.Name="便利贴"
-                                    Style="{StaticResource UiNavigationButton}"
+                                    Style="{StaticResource WorkspaceNavigation}"
                                     HorizontalContentAlignment="Left"
                                     Padding="16,11"
                                     Background="Transparent"
@@ -542,13 +545,13 @@
                             <Grid>
                                 <Border
                                     x:Name="NavIndicatorTasks"
-                                    CornerRadius="7"
+                                    CornerRadius="10"
                                     Background="{DynamicResource UiSelected}"
                                     Opacity="0" />
                                 <Button
                                     x:Name="NavTasks"
                                     AutomationProperties.Name="任务清单"
-                                    Style="{StaticResource UiNavigationButton}"
+                                    Style="{StaticResource WorkspaceNavigation}"
                                     HorizontalContentAlignment="Left"
                                     Padding="16,11"
                                     Background="Transparent"
@@ -556,16 +559,15 @@
                                     Click="NavTasks_Click"><StackPanel Orientation="Horizontal"><local:VectorIcon x:Name="TasksNavIcon" Data="{StaticResource UiTasksGeometry}" Margin="0,0,8,0"/><TextBlock x:Name="TasksNavLabel" Text="任务清单"/></StackPanel></Button>
                             </Grid>
                             <Grid Margin="0,6,0,0">
-                                <Border x:Name="NavIndicatorArchive" CornerRadius="7" Background="{DynamicResource UiSelected}" Opacity="0"/>
-                                <Button x:Name="NavArchive" Style="{StaticResource UiNavigationButton}" AutomationProperties.Name="归档"
+                                <Border x:Name="NavIndicatorArchive" CornerRadius="10" Background="{DynamicResource UiSelected}" Opacity="0"/>
+                                <Button x:Name="NavArchive" Style="{StaticResource WorkspaceNavigation}" AutomationProperties.Name="归档"
                                         HorizontalContentAlignment="Left" Padding="16,11" Click="NavArchive_Click"><StackPanel Orientation="Horizontal"><local:VectorIcon x:Name="ArchiveNavIcon" Data="{StaticResource UiArchiveGeometry}" Margin="0,0,8,0"/><TextBlock x:Name="ArchiveNavLabel" Text="归档"/></StackPanel></Button>
                             </Grid>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Grid
-                    Grid.Column="1"
-                    Margin="24,24,16,12">
+                <Border Grid.Column="1" Background="{DynamicResource UiSurface}" BorderBrush="{DynamicResource UiLine}" BorderThickness="1" CornerRadius="22" Margin="8,8,16,16">
+                <Grid Margin="22,22,14,12">
                     <Grid.RowDefinitions>
                         <RowDefinition
                             Height="Auto" />
@@ -635,7 +637,7 @@
                         <Button
                             x:Name="SortButton"
                             Grid.Column="1"
-                            Style="{StaticResource UiToolbarButton}"
+                            Style="{StaticResource WorkspaceToolbar}"
                             Margin="0,0,8,0"
                             Click="SortButton_Click"
                             ToolTip="排序方式">
@@ -663,7 +665,7 @@
                         <Button
                             x:Name="CardViewButton"
                             Grid.Column="2"
-                            Style="{StaticResource UiToolbarButton}"
+                            Style="{StaticResource WorkspaceToolbar}"
                             ToolTip="卡片视图"
                             Click="CardViewButton_Click"
                             Margin="0,0,4,0">
@@ -672,7 +674,7 @@
                         <Button
                             x:Name="RowViewButton"
                             Grid.Column="3"
-                            Style="{StaticResource UiToolbarButton}"
+                            Style="{StaticResource WorkspaceToolbar}"
                             ToolTip="列表视图"
                             Click="RowViewButton_Click"
                             Margin="0,0,8,0">
@@ -681,14 +683,14 @@
                         <Button
                             x:Name="DefaultAppearanceButton"
                             Grid.Column="4"
-                            Style="{StaticResource UiToolbarButton}"
+                            Style="{StaticResource WorkspaceToolbar}"
                             ToolTip="默认外观">
                             <local:VectorIcon Data="{StaticResource UiPaletteGeometry}"/>
                         </Button>
                         <Button
                             x:Name="ShowWindowsButton"
                             Grid.Column="5"
-                            Style="{StaticResource UiToolbarButton}"
+                            Style="{StaticResource WorkspaceToolbar}"
                             ToolTip="显示便签与清单（恢复各自的透明度和自动隐藏）">
                             <local:VectorIcon Data="{StaticResource UiEyeGeometry}"/>
                         </Button>
@@ -718,6 +720,7 @@
                             ItemsPanel="{StaticResource CardViewPanel}" />
                     </Grid>
                 </Grid>
+                </Border>
             </Grid>
         </Grid>
     </Border>
