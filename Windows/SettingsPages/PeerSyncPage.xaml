@@ -4,7 +4,7 @@
         <StackPanel Margin="24">
             <TextBlock Text="设备直接同步" FontSize="21" FontWeight="SemiBold"/>
             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiMuted}" Margin="0,8,0,18"
-                       Text="无需服务器和账号。两台电脑连接同一个局域网或手机热点，一台开启接收，另一台输入配对码。两端都需要保持应用开启。"/>
+                       Text="无需服务器和账号。电脑与手机连接同一个局域网或热点，电脑开启接收，手机配对后可持续双向自动同步。两端需保持应用运行，手机退后台时暂停，回到前台自动继续。"/>
             <GroupBox Header="在本机开启接收" Padding="12">
                 <StackPanel>
                     <StackPanel x:Name="HostSetup">
@@ -23,7 +23,7 @@
                         <Button x:Name="StopButton" Content="停止接收" Width="100" Height="34" Click="Stop_Click" IsEnabled="False"/>
                     </WrapPanel>
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiMuted}" FontSize="12" Margin="0,10,0,0"
-                               Text="配对码 10 分钟后失效。持有码的设备可读取本机同步内容；替换本机数据还需你确认。只将配对码交给你信任的设备。接收开启不代表另一台设备一定能穿过防火墙连接。"/>
+                               Text="配对码 10 分钟后失效。手机请求自动同步时需在本机确认一次，已配对会话持续有效，关闭设置后仍接收。停止接收或退出应用会撤销配对。旧版手动接收仍逐次确认。只将配对码交给信任设备；接收开启不代表另一台设备一定能穿过防火墙连接。"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox Header="防火墙与网络" Margin="0,16,0,0" Padding="12">
@@ -45,7 +45,7 @@
                     <Button Content="连接并选择同步方向" Height="34" Click="Sync_Click"/>
                 </StackPanel>
             </GroupBox>
-            <TextBlock x:Name="StatusText" Text="首版按整份数据同步，替换前会备份本机数据。" TextWrapping="Wrap" Foreground="{DynamicResource UiText}" Margin="0,16,0,0"/>
+            <TextBlock x:Name="StatusText" Text="手机配对后自动合并；同一处冲突时在手机选择。下方电脑连接入口仍为手动同步。接收前会备份本机数据。" TextWrapping="Wrap" Foreground="{DynamicResource UiText}" Margin="0,16,0,0"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

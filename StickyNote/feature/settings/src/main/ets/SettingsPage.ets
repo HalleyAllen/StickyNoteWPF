@@ -7,6 +7,7 @@ import { errorMessage, Logger } from 'common.util';
 export struct SettingsPage {
   @Require @Param store: SettingsStore;
   @Require @Param session: SyncSession;
+  @Param peerStatus: string = '无需服务器';
   @Event onOpenSync: () => void = () => {};
   @Event onOpenPeer: () => void = () => {};
   @Event onTheme: (theme: string) => void = () => {};
@@ -58,7 +59,7 @@ export struct SettingsPage {
         }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface')).onClick(() => this.onOpenSync())
         Text('连接自己的服务器，在电脑和手机间同步便签与清单。').fontSize(13).fontColor($r('app.color.sn_secondary')).width('100%')
         Button({ type: ButtonType.Normal }) {
-          this.settingRow($r('sys.symbol.wifi'), '设备直连', '无需服务器')
+          this.settingRow($r('sys.symbol.wifi'), '设备直连', this.peerStatus)
         }.width('100%').borderRadius(UiTokens.cardRadius).backgroundColor($r('app.color.sn_surface')).onClick(() => this.onOpenPeer())
         Column({ space: 10 }) {
           this.sectionTitle('外观')

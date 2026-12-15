@@ -47,7 +47,7 @@ public record PeerInvitation(int Protocol, string Address, int Port, string Key,
 }
 
 public record PeerRequest(int Protocol, string Key, string Operation, string? ExpectedVersion = null, SyncData? Data = null);
-public record PeerResponse(string Status, string? Message = null, TransportSnapshot? Snapshot = null);
+public record PeerResponse(string Status, string? Message = null, TransportSnapshot? Snapshot = null, string? SessionKey = null);
 
 public sealed class PeerSyncException(string message) : InvalidOperationException(message);
 

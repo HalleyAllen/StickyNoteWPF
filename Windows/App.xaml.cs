@@ -41,6 +41,7 @@ public partial class App : System.Windows.Application
     private bool _settingsWarningShown;
     private HotKeyService? _hotKey;
     public AppSettings Settings { get; private set; } = new();
+    public StickyNoteWPF.Sync.PeerSyncHost? PeerHost { get; set; }
 
     public App() => _saveQueue = new SaveQueue<string>(WriteSnapshot);
 
@@ -464,11 +465,23 @@ public partial class App : System.Windows.Application
     public StickyNoteWPF.Sync.SyncData CaptureSyncData()
         => new() { Notes = _notes.ToList(), TaskLists = _taskLists.ToList() };
 
-    public void ApplySyncData(StickyNoteWPF.Sync.SyncData incoming)
+    public StickyNoteWPF.Sync.SyncData CaptureDurablePeerData()
+    {
+        if (!FlushSaves()) throw new InvalidOperationException("本机修改尚未成功保存，自动同步暂缓。");
+        return CaptureSyncData();
+    }
+
+    public void ApplySyncData(StickyNoteWPF.Sync.SyncData incoming, bool incremental = false)
     {
         var error = StickyNoteWPF.Sync.SnapshotTools.Validate(incoming);
         if (error is not null) throw new InvalidOperationException(error);
         var data = StickyNoteWPF.Sync.SnapshotTools.ForSync(incoming);
+        var unchangedNotes = incremental ? data.Notes.Where(note => _notes.Any(old => old.Id == note.Id
+            && StickyNoteWPF.Sync.SnapshotTools.Hash(new() { Notes = [old] }) == StickyNoteWPF.Sync.SnapshotTools.Hash(new() { Notes = [note] })))
+            .Select(note => note.Id).ToHashSet() : new HashSet<Guid>();
+        var unchangedLists = incremental ? data.TaskLists.Where(list => _taskLists.Any(old => old.Id == list.Id
+            && StickyNoteWPF.Sync.SnapshotTools.Hash(new() { TaskLists = [old] }) == StickyNoteWPF.Sync.SnapshotTools.Hash(new() { TaskLists = [list] })))
+            .Select(list => list.Id).ToHashSet() : new HashSet<Guid>();
         foreach (var note in data.Notes)
         {
             var previous = _notes.FirstOrDefault(n => n.Id == note.Id);
@@ -492,17 +505,17 @@ public partial class App : System.Windows.Application
         _applyingSync = true;
         try
         {
-            foreach (var viewer in _archiveViewers.Values.ToList()) viewer.Close();
-            foreach (var win in _openWindows.Values.ToList()) win.Close();
-            foreach (var win in _openTaskLists.Values.ToList()) win.Close();
-            _openWindows.Clear();
-            _openTaskLists.Clear();
+            foreach (var viewer in _archiveViewers.Where(pair => !unchangedNotes.Contains(pair.Key) && !unchangedLists.Contains(pair.Key)).Select(pair => pair.Value).ToList()) viewer.Close();
+            foreach (var win in _openWindows.Where(pair => !unchangedNotes.Contains(pair.Key)).Select(pair => pair.Value).ToList()) win.Close();
+            foreach (var win in _openTaskLists.Where(pair => !unchangedLists.Contains(pair.Key)).Select(pair => pair.Value).ToList()) win.Close();
+            var oldNotes = _notes.ToDictionary(note => note.Id);
+            var oldLists = _taskLists.ToDictionary(list => list.Id);
             _notes.Clear();
-            foreach (var note in data.Notes) _notes.Add(note);
+            foreach (var note in data.Notes) _notes.Add(unchangedNotes.Contains(note.Id) ? oldNotes[note.Id] : note);
             _taskLists.Clear();
-            foreach (var list in data.TaskLists) _taskLists.Add(list);
-            foreach (var note in _notes) if (note.IsOpen) OpenNote(note);
-            foreach (var list in _taskLists) if (list.IsOpen) OpenTaskList(list);
+            foreach (var list in data.TaskLists) _taskLists.Add(unchangedLists.Contains(list.Id) ? oldLists[list.Id] : list);
+            foreach (var note in _notes) if (note.IsOpen && !_openWindows.ContainsKey(note.Id)) OpenNote(note);
+            foreach (var list in _taskLists) if (list.IsOpen && !_openTaskLists.ContainsKey(list.Id)) OpenTaskList(list);
             ApplyTopmost(Settings.GlobalTopmost);
             _manager?.RefreshLists();
         }
@@ -662,6 +675,12 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (PeerHost is { } host)
+        {
+            PeerHost = null;
+            try { host.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+            catch (Exception ex) { Logger.LogException("PeerHostShutdown", ex); }
+        }
         Logger.Log($"OnExit: _isExiting={_isExiting}，内存便利贴数={_notes.Count}，任务清单数={_taskLists.Count}");
         // Controlled exits have already saved before closing windows; avoid a second snapshot.
         if (!_isExiting)

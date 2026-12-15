@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "com.example.stickynote",
+    "bundleName": "com.halleyallen.stickynote",
     "vendor": "example",
     "versionCode": 1000000,
     "versionName": "1.0.0",

@@ -295,6 +295,50 @@ test('SQLite abort preserves both snapshots and adapter read errors do not permi
 });
 
 const { TaskEditorViewModel } = load('feature/tasks/src/main/ets/viewmodel/TaskEditorViewModel.ets');
+
+test('task Enter navigates existing siblings and creates an empty sibling at the end', async () => {
+  const vm = new TaskEditorViewModel(); await vm.load(new NoteRepository(new MemoryStore()), '');
+  const first = vm.next(); assert.ok(first); assert.equal(vm.draft.items[0].text, '');
+  assert.equal(vm.next(first), first); assert.equal(vm.draft.items.length, 1);
+  vm.updateItem(first, '第一项'); const second = vm.next(first);
+  assert.notEqual(second, first); assert.equal(vm.draft.items.length, 2);
+  assert.equal(vm.next(first), second); assert.equal(vm.draft.items.length, 2);
+  assert.equal(vm.next(), first); assert.equal(vm.next('missing'), '');
+});
+
+test('Enter inside child tasks preserves nesting and skips hidden completed siblings', async () => {
+  const vm = new TaskEditorViewModel(); await vm.load(new NoteRepository(new MemoryStore()), '');
+  const parent = vm.add(), otherParent = vm.add(), child = vm.add(parent);
+  vm.updateItem(child, '子任务'); const hidden = vm.add(parent); vm.updateItem(hidden, '已完成', true);
+  vm.showCompleted(false); const next = vm.next(child);
+  assert.equal(vm.draft.items.length, 2); assert.equal(vm.draft.items[1].id, otherParent);
+  assert.deepEqual(vm.draft.items[0].subItems.map(item => item.id), [child, next, hidden]);
+  assert.equal(vm.next(child), next); assert.equal(vm.rows.find(row => row.item.id === next).depth, 1);
+  vm.showCompleted(true); assert.equal(vm.next(next), hidden);
+});
+
+test('return saves changed tasks, avoids writing untouched drafts and retains drafts on failure', async () => {
+  const store = new MemoryStore(), repo = new NoteRepository(store), vm = new TaskEditorViewModel();
+  await vm.load(repo, ''); assert.equal(await vm.saveOnExit(repo), true); assert.equal(store.writes, 0);
+  const parent = vm.add(), child = vm.add(parent); vm.updateItem(child, '保留草稿');
+  store.failWrite = true; assert.equal(await vm.saveOnExit(repo), false);
+  assert.equal(vm.dirty, true); assert.equal(vm.draft.items[0].subItems[0].text, '保留草稿');
+  store.failWrite = false; assert.equal(await vm.saveOnExit(repo), true); assert.equal(vm.dirty, false);
+  const reopened = new TaskEditorViewModel(); await reopened.load(repo, vm.draft.id);
+  assert.equal(reopened.draft.items[0].subItems[0].text, '保留草稿');
+  reopened.remove(parent); assert.equal(await reopened.saveOnExit(repo), true);
+  assert.equal((await repo.findTaskList(vm.draft.id)).items.length, 0);
+});
+
+test('read-only task editors cannot create focus targets or save changes on return', async () => {
+  const store = new MemoryStore(), repo = new NoteRepository(store), vm = new TaskEditorViewModel();
+  await vm.load(repo, ''); const id = vm.add(); await vm.save(repo);
+  await repo.archiveTaskList(vm.draft.id, true); await vm.load(repo, vm.draft.id);
+  const before = JSON.stringify(vm.draft), writes = store.writes;
+  assert.equal(vm.next(id), ''); assert.equal(vm.add(id), '');
+  assert.equal(await vm.saveOnExit(repo), true); assert.equal(store.writes, writes);
+  assert.equal(JSON.stringify(vm.draft), before);
+});
 test('note and task saves use the same queue without losing either dataset', async () => {
   const store = new MemoryStore(), repo = new NoteRepository(store);
   const note = createNote(), vm = new TaskEditorViewModel(); await vm.load(repo, ''); vm.add();

@@ -8,6 +8,7 @@ export class TransportSnapshot {
 }
 
 export interface SyncTransport {
+  pair?(): Promise<TransportSnapshot>;
   read(): Promise<TransportSnapshot>;
   write(data: SyncData, expectedVersion: string): Promise<string>;
   close(): void;

@@ -15,6 +15,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onDestroy(): void {
+    AppServices.get().peer.disconnect();
     Logger.info('Ability', 'destroyed');
     try { errorManager.off('globalUnhandledRejectionDetected', this.rejectionObserver); }
     catch (error) { Logger.error('RemoveRejectionObserver', error as Error); }
@@ -52,11 +53,13 @@ export default class EntryAbility extends UIAbility {
   }
 
   onForeground(): void {
+    AppServices.get().peer.setForeground(true);
     // Ability has brought to foreground
     Logger.info('Ability', 'foreground');
   }
 
   onBackground(): void {
+    AppServices.get().peer.setForeground(false);
     // Ability has back to background
     Logger.info('Ability', 'background');
   }

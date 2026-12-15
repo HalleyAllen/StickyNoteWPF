@@ -89,6 +89,7 @@ export function parsePeerResponse(text: string): TransportSnapshot {
   if (!response || response.status !== 'ok') {
     if (response?.status === 'unauthorized') throw new Error('配对已失效，请重新复制电脑配对码。');
     if (response?.status === 'rejected') throw new Error('电脑拒绝接收或数据已变化，请重新连接后同步。');
+    if (response?.status === 'unsupported') throw new Error('电脑端尚未支持自动同步，请更新 Windows 客户端并重新开启接收。');
     throw new Error('对方设备未确认同步完成，请重新连接后核对数据。');
   }
   const snapshot = response.snapshot;
@@ -96,4 +97,14 @@ export function parsePeerResponse(text: string): TransportSnapshot {
   const data = decodeSnapshot(JSON.stringify(snapshot.data));
   if (data.notes.some(note => !!note.backgroundImagePath) || data.taskLists.some(list => !!list.backgroundImagePath)) throw new Error('设备数据包含本机图片路径。');
   const result = new TransportSnapshot(); result.version = snapshot.version; result.data = data; return result;
+}
+
+class PeerPairResponse { sessionKey: string = ''; }
+
+export function parsePeerSessionKey(text: string): string {
+  const response = JSON.parse(text) as PeerPairResponse;
+  if (typeof response.sessionKey !== 'string' || !/^[a-fA-F0-9]{64}$/.test(response.sessionKey)) {
+    throw new Error('电脑未返回有效的自动同步会话，请更新电脑端后重试。');
+  }
+  return response.sessionKey;
 }

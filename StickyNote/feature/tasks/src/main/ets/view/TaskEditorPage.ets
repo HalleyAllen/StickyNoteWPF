@@ -1,6 +1,14 @@
 import { NoteRepository } from 'core.data';
 import { IconAction, UiTokens } from 'common.ui';
 import { TaskEditorViewModel, TaskRow } from '../viewmodel/TaskEditorViewModel';
+import { FrameCallback, KeyboardAvoidMode } from '@kit.ArkUI';
+import { Logger } from 'common.util';
+
+class EditorFrameCallback extends FrameCallback {
+  private action: () => void;
+  constructor(action: () => void) { super(); this.action = action; }
+  onIdle(): void { this.action(); }
+}
 
 @ComponentV2
 export struct TaskEditorPage {
@@ -9,8 +17,66 @@ export struct TaskEditorPage {
   @Event onClose: () => void = () => {};
   @Local private vm: TaskEditorViewModel = new TaskEditorViewModel();
   private confirming: boolean = false;
+  private scroller: Scroller = new Scroller();
+  private focusGeneration: number = 0;
+  private pendingFocus: string = '';
+  private leaving: boolean = false;
+  private closing: boolean = false;
+  private previousKeyboardMode: KeyboardAvoidMode = KeyboardAvoidMode.OFFSET;
 
-  aboutToAppear(): void { this.vm.load(this.repository, this.listId); }
+  aboutToAppear(): void {
+    this.leaving = false;
+    this.previousKeyboardMode = this.getUIContext().getKeyboardAvoidMode();
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE_WITH_CARET);
+    this.vm.load(this.repository, this.listId);
+  }
+  aboutToDisappear(): void {
+    this.leaving = true; this.focusGeneration++; this.pendingFocus = '';
+    this.getUIContext().setKeyboardAvoidMode(this.previousKeyboardMode);
+  }
+
+  private afterFrame(action: () => void): void {
+    this.getUIContext().postFrameCallback(new EditorFrameCallback(action));
+  }
+
+  private childArrowPath(): string {
+    // Path coordinates use physical pixels; keep the icon consistent at every display density.
+    const scale = this.getUIContext().vp2px(1);
+    return `M ${4 * scale} ${5 * scale} H ${10 * scale} Q ${15 * scale} ${5 * scale} ${15 * scale} ${10 * scale} V ${18 * scale} M ${11 * scale} ${14 * scale} L ${15 * scale} ${18 * scale} L ${19 * scale} ${14 * scale}`;
+  }
+
+  private focusTask(id: string): void {
+    if (!id || this.leaving) return;
+    const generation = ++this.focusGeneration;
+    this.pendingFocus = id;
+    this.afterFrame(() => {
+      if (this.leaving || generation !== this.focusGeneration) return;
+      const index = this.vm.rows.findIndex((row: TaskRow) => row.item.id === id);
+      if (index < 0) return;
+      this.scroller.scrollToIndex(index, false, ScrollAlign.CENTER);
+      this.focusWhenReady(id, generation);
+    });
+  }
+
+  private focusWhenReady(id: string, generation: number, attempt: number = 0): void {
+    this.afterFrame(() => {
+      if (this.leaving || generation !== this.focusGeneration || this.pendingFocus !== id) return;
+      try {
+        this.getUIContext().getFocusController().requestFocus('task-input-' + id);
+      } catch (error) {
+        // Virtual rows can be materialized a frame later than the scroll request.
+        if (attempt < 3) this.focusWhenReady(id, generation, attempt + 1);
+        else { this.pendingFocus = ''; Logger.error('TaskEditorFocus', error as Error); }
+      }
+    });
+  }
+
+  private async removeTask(row: TaskRow): Promise<void> {
+    if (this.vm.busy || this.vm.readOnly || this.confirming) return;
+    if (row.item.subItems.length && !await this.confirm('删除任务及子任务？', '此任务及其全部子任务都会删除，返回时自动保存。')) return;
+    this.focusGeneration++; this.pendingFocus = '';
+    this.vm.remove(row.item.id);
+  }
 
   private async confirm(title: string, message: string): Promise<boolean> {
     if (this.confirming) return false;
@@ -24,18 +90,11 @@ export struct TaskEditorPage {
   }
 
   private async back(): Promise<void> {
-    if (this.vm.busy || this.confirming) return;
-    if (!this.vm.dirty || this.vm.readOnly) { this.onClose(); return; }
-    this.confirming = true;
+    if (this.vm.busy || this.confirming || this.closing || this.leaving) return;
+    this.closing = true;
     try {
-      const result = await this.getUIContext().getPromptAction().showDialog({ title: '保存这次修改？',
-        message: '返回前可以保存清单，或放弃这次修改。', buttons: [
-          { text: '保存并返回', color: $r('app.color.sn_accent') },
-          { text: '放弃修改', color: $r('app.color.sn_danger') },
-          { text: '继续编辑', color: $r('app.color.sn_secondary') }] });
-      if (result.index === 1 || result.index === 0 && await this.vm.save(this.repository)) this.onClose();
-    } catch (error) { /* Closing the dialog keeps the draft on screen. */ }
-    finally { this.confirming = false; }
+      if (await this.vm.saveOnExit(this.repository)) { this.leaving = true; this.onClose(); }
+    } finally { this.closing = false; }
   }
 
   build() {
@@ -74,6 +133,10 @@ export struct TaskEditorPage {
           TextInput({ text: this.vm.draft.title, placeholder: '清单标题' }).height(64).fontSize(26).fontWeight(FontWeight.Bold).padding(0).maxLength(1000)
             .fontColor($r('app.color.sn_text')).backgroundColor(Color.Transparent)
             .enabled(!this.vm.readOnly && !this.vm.busy).onChange((value: string) => this.vm.updateTitle(value))
+            .enterKeyType(EnterKeyType.Next)
+            .onSubmit((key: EnterKeyType, event: SubmitEvent) => {
+              event.keepEditableState(); this.focusTask(this.vm.next());
+            })
             .accessibilityText('清单标题')
           }
           Row() {
@@ -85,15 +148,18 @@ export struct TaskEditorPage {
               .accessibilityText('显示已完成任务')
             }
           }.width('100%')
-          List({ space: 12 }) {
+          List({ space: 4, scroller: this.scroller }) {
             Repeat<TaskRow>(this.vm.rows).each((entry: RepeatItem<TaskRow>) => {
-              ListItem() { this.taskRow(entry.item) }
+              ListItem() { this.taskRow(entry) }
+                .swipeAction(this.vm.readOnly ? undefined : {
+                  end: (): void => { this.deleteAction(entry); }, edgeEffect: SwipeEdgeEffect.None
+                })
             }).key((row: TaskRow) => row.item.id).virtualScroll()
           }.layoutWeight(1).width('100%')
           if (!this.vm.readOnly) {
             Button('＋ 添加任务', { type: ButtonType.Normal }).height(48).width('100%')
               .backgroundColor(Color.Transparent).fontColor($r('app.color.sn_accent'))
-              .enabled(!this.vm.busy).onClick(() => this.vm.add())
+              .enabled(!this.vm.busy).onClick(() => this.focusTask(this.vm.add()))
           } else if (this.vm.draft.isArchived) {
             Row() {
               Blank()
@@ -110,40 +176,64 @@ export struct TaskEditorPage {
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
   }
 
+  // Keep the RepeatItem reference so reused virtual rows receive their current item and ID.
   @Builder
-  private taskRow(row: TaskRow) {
+  private taskRow($$: RepeatItem<TaskRow>) {
     Column({ space: 8 }) {
-      Row({ space: 8 }) {
-        Checkbox({ name: row.item.id }).select(row.item.isDone).width(48).height(48).padding(12)
+      Row({ space: 4 }) {
+        Checkbox({ name: $$.item.item.id }).select($$.item.item.isDone).width(48).height(48).padding(12)
           .selectedColor($r('app.color.sn_accent')).mark({ strokeColor: $r('app.color.sn_on_accent') })
           .enabled(!this.vm.readOnly && !this.vm.busy)
-          .onChange((value: boolean) => this.vm.updateItem(row.item.id, row.item.text, value))
-          .accessibilityText('完成任务：' + row.item.text)
+          .onChange((value: boolean) => this.vm.updateItem($$.item.item.id, $$.item.item.text, value))
+          .accessibilityText('完成任务：' + $$.item.item.text)
         if (this.vm.readOnly) {
-          Text(row.item.text).layoutWeight(1).fontColor($r('app.color.sn_text')).copyOption(CopyOptions.LocalDevice)
+          Text($$.item.item.text).layoutWeight(1).fontColor($r('app.color.sn_text')).copyOption(CopyOptions.LocalDevice)
         } else {
-          TextInput({ text: row.item.text, placeholder: '任务内容' }).layoutWeight(1).height(48).maxLength(100000)
+          TextInput({ text: $$.item.item.text, placeholder: '任务内容' }).layoutWeight(1).height(48).maxLength(100000)
+            .id('task-input-' + $$.item.item.id).enterKeyType(EnterKeyType.Next)
             .fontColor($r('app.color.sn_text')).backgroundColor(Color.Transparent).enabled(!this.vm.busy)
-            .onChange((value: string) => this.vm.updateItem(row.item.id, value))
+            .onChange((value: string) => this.vm.updateItem($$.item.item.id, value))
+            .onSubmit((key: EnterKeyType, event: SubmitEvent) => {
+              event.keepEditableState(); this.focusTask(this.vm.next($$.item.item.id));
+            })
+            .onAppear(() => {
+              if (this.pendingFocus === $$.item.item.id) this.focusWhenReady($$.item.item.id, this.focusGeneration);
+            })
+            .onFocus(() => { if (this.pendingFocus === $$.item.item.id) this.pendingFocus = ''; })
             .accessibilityText('任务内容')
         }
         if (!this.vm.readOnly) {
           Button({ type: ButtonType.Normal }) {
-            Text('更多').fontSize(13).fontColor($r('app.color.sn_secondary'))
-          }.width(48).height(48).backgroundColor(Color.Transparent).enabled(!this.vm.busy)
-            .bindMenu((): void => { this.rowMenu(row); }).accessibilityText('任务更多操作：' + row.item.text)
+            Path().commands(this.childArrowPath()).width(22).height(22)
+              .fill(Color.Transparent).stroke($r('app.color.sn_secondary')).strokeWidth(1.6)
+              .strokeLineCap(LineCapStyle.Round).strokeLineJoin(LineJoinStyle.Round).accessibilityLevel('no')
+          }.width(44).height(48).backgroundColor(Color.Transparent)
+            .enabled(!this.vm.busy && $$.item.depth < 15)
+            .onClick(() => this.focusTask(this.vm.add($$.item.item.id)))
+            .accessibilityText('添加子任务：' + $$.item.item.text)
+          Button({ type: ButtonType.Normal }) {
+            SymbolGlyph($r('sys.symbol.ellipsis_circle')).fontSize(18).fontColor([$r('app.color.sn_secondary')]).accessibilityLevel('no')
+          }.width(44).height(48).backgroundColor(Color.Transparent).enabled(!this.vm.busy)
+            .bindMenu((): void => { this.rowMenu($$.item); }).accessibilityText('任务更多操作：' + $$.item.item.text)
         }
       }.width('100%')
-    }.padding(4).margin({ left: Math.min(row.depth, 3) * 12 })
+    }.padding({ left: 4 + Math.min($$.item.depth, 3) * 12, right: 4, top: 4, bottom: 4 })
+      .backgroundColor($r('app.color.sn_background'))
       .border({ width: { bottom: 0.5 }, color: $r('app.color.sn_line') })
+  }
+
+  @Builder
+  private deleteAction($$: RepeatItem<TaskRow>) {
+    Button('删除', { type: ButtonType.Normal }).width(72).height(56).borderRadius(8)
+      .backgroundColor($r('app.color.sn_danger')).fontColor($r('app.color.sn_on_danger'))
+      .enabled(!this.vm.busy).onClick(() => this.removeTask($$.item))
+      .accessibilityText('删除任务：' + $$.item.item.text)
   }
   @Builder
   private rowMenu(row: TaskRow) {
     Menu() {
-      MenuItem({ content: '添加子任务' }).enabled(row.depth < 15).onClick(() => this.vm.add(row.item.id))
-      MenuItem({ content: '删除任务及子任务' }).onClick(async () => {
-        if (await this.confirm('删除任务？', '此任务及其子任务都会移除，保存后生效。')) this.vm.remove(row.item.id);
-      })
+      MenuItem({ content: '添加子任务' }).enabled(row.depth < 15).onClick(() => this.focusTask(this.vm.add(row.item.id)))
+      MenuItem({ content: '删除任务及子任务' }).onClick(() => this.removeTask(row))
     }
   }
 

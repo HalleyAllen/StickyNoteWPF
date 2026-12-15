@@ -49,8 +49,8 @@ export struct TasksPage {
         List() {
           Repeat<TaskListRow>(this.vm.rows).each((entry: RepeatItem<TaskListRow>) => {
             ListItem() {
-              if (entry.item.item) { this.taskRow(entry.item) }
-              else { this.listHeading(entry.item) }
+              if (entry.item.item) { this.taskRow(entry) }
+              else { this.listHeading(entry) }
             }
           }).key((row: TaskListRow) => row.key).virtualScroll()
         }.layoutWeight(1).width('100%')
@@ -66,40 +66,40 @@ export struct TasksPage {
   }
 
   @Builder
-  private listHeading(row: TaskListRow) {
+  private listHeading($$: RepeatItem<TaskListRow>) {
     Button({ type: ButtonType.Normal }) {
       Row({ space: 12 }) {
         Column({ space: 12 }) {
-          Text(row.list.title || '未命名清单').fontSize(17).fontWeight(FontWeight.Medium).fontColor($r('app.color.sn_text'))
-          if (!this.vm.expanded || !row.list.items.length) {
-            Text(this.vm.nextPending(row.list.items) || (row.list.items.length ? '全部完成' : '还没有任务'))
+          Text($$.item.list.title || '未命名清单').fontSize(17).fontWeight(FontWeight.Medium).fontColor($r('app.color.sn_text'))
+          if (!this.vm.expanded || !$$.item.list.items.length) {
+            Text(this.vm.nextPending($$.item.list.items) || ($$.item.list.items.length ? '全部完成' : '还没有任务'))
               .fontSize(13).fontColor($r('app.color.sn_secondary')).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
           }
-          Progress({ value: this.vm.completed(row.list.items), total: Math.max(1, this.vm.total(row.list.items)), type: ProgressType.Linear })
+          Progress({ value: this.vm.completed($$.item.list.items), total: Math.max(1, this.vm.total($$.item.list.items)), type: ProgressType.Linear })
             .width('100%').height(3).color($r('app.color.sn_accent')).backgroundColor($r('app.color.sn_line'))
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
-        Text(`${this.vm.completed(row.list.items)} / ${this.vm.total(row.list.items)}`).fontSize(13).fontColor($r('app.color.sn_secondary'))
+        Text(`${this.vm.completed($$.item.list.items)} / ${this.vm.total($$.item.list.items)}`).fontSize(13).fontColor($r('app.color.sn_secondary'))
         SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([$r('app.color.sn_secondary')]).accessibilityLevel('no')
       }.padding(18).width('100%')
     }.width('100%').margin({ top: 12 }).backgroundColor($r('app.color.sn_surface'))
-      .borderRadius({ topLeft: 8, topRight: 8, bottomLeft: row.last ? 8 : 0, bottomRight: row.last ? 8 : 0 })
-      .enabled(!this.vm.busy).onClick(() => this.onEdit(row.list.id))
-      .accessibilityText('打开清单：' + (row.list.title || '未命名清单') + (row.list.isArchived || row.list.isLocked ? '，只读' : ''))
+      .borderRadius({ topLeft: 8, topRight: 8, bottomLeft: $$.item.last ? 8 : 0, bottomRight: $$.item.last ? 8 : 0 })
+      .enabled(!this.vm.busy).onClick(() => this.onEdit($$.item.list.id))
+      .accessibilityText('打开清单：' + ($$.item.list.title || '未命名清单') + ($$.item.list.isArchived || $$.item.list.isLocked ? '，只读' : ''))
   }
 
   @Builder
-  private taskRow(row: TaskListRow) {
+  private taskRow($$: RepeatItem<TaskListRow>) {
     Row({ space: 4 }) {
-      Checkbox({ name: row.key }).select(row.item!.isDone).width(44).height(44).padding(12)
+      Checkbox({ name: $$.item.key }).select($$.item.item!.isDone).width(44).height(44).padding(12)
         .selectedColor($r('app.color.sn_accent')).mark({ strokeColor: $r('app.color.sn_on_accent') })
-        .enabled(!this.vm.busy && !row.list.isArchived && !row.list.isLocked)
-        .onChange((done: boolean) => this.vm.setDone(this.repository, row.list.id, row.item!.id, done))
-        .accessibilityText('完成任务：' + (row.item!.text || '未命名任务'))
-      Text(row.item!.text || '未命名任务').fontSize(15).layoutWeight(1)
-        .fontColor(row.item!.isDone ? $r('app.color.sn_secondary') : $r('app.color.sn_text'))
-        .decoration({ type: row.item!.isDone ? TextDecorationType.LineThrough : TextDecorationType.None })
-    }.constraintSize({ minHeight: 52 }).padding({ left: 6 + Math.min(row.depth, 3) * 12, right: 18, bottom: row.last ? 10 : 0 })
+        .enabled(!this.vm.busy && !$$.item.list.isArchived && !$$.item.list.isLocked)
+        .onChange((done: boolean) => this.vm.setDone(this.repository, $$.item.list.id, $$.item.item!.id, done))
+        .accessibilityText('完成任务：' + ($$.item.item!.text || '未命名任务'))
+      Text($$.item.item!.text || '未命名任务').fontSize(15).layoutWeight(1)
+        .fontColor($$.item.item!.isDone ? $r('app.color.sn_secondary') : $r('app.color.sn_text'))
+        .decoration({ type: $$.item.item!.isDone ? TextDecorationType.LineThrough : TextDecorationType.None })
+    }.constraintSize({ minHeight: 52 }).padding({ left: 6 + Math.min($$.item.depth, 3) * 12, right: 18, bottom: $$.item.last ? 10 : 0 })
       .width('100%').backgroundColor($r('app.color.sn_surface'))
-      .borderRadius({ bottomLeft: row.last ? 8 : 0, bottomRight: row.last ? 8 : 0 })
+      .borderRadius({ bottomLeft: $$.item.last ? 8 : 0, bottomRight: $$.item.last ? 8 : 0 })
   }
 }

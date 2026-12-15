@@ -4,7 +4,7 @@ import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { SyncData } from 'core.model';
 import { Logger } from 'common.util';
 import { SyncTransport, TransportSnapshot } from './SyncTransport';
-import { PeerInvitation, parseInvitation, requireActive, encodeFrame, PeerFrameReader, parsePeerResponse, decodeUtf8 } from './PeerProtocol';
+import { PeerInvitation, parseInvitation, requireActive, encodeFrame, PeerFrameReader, parsePeerResponse, parsePeerSessionKey, decodeUtf8 } from './PeerProtocol';
 import { forSync, contentHash } from './SnapshotTools';
 
 export class PeerClient implements SyncTransport {
@@ -12,21 +12,26 @@ export class PeerClient implements SyncTransport {
   private active?: socket.TLSSocket;
   private cancel?: () => void;
   private closed: boolean = false;
+  private sessionKey: string = '';
   constructor(code: string) { this.invitation = parseInvitation(code); requireActive(this.invitation); }
 
   read(): Promise<TransportSnapshot> {
-    return this.request(JSON.stringify({ protocol: 1, key: this.invitation.key, operation: 'read' }));
+    return this.request(JSON.stringify({ protocol: 1, key: this.sessionKey || this.invitation.key, operation: 'read' }));
+  }
+
+  pair(): Promise<TransportSnapshot> {
+    return this.request(JSON.stringify({ protocol: 1, key: this.invitation.key, operation: 'pair' }), true);
   }
 
   async write(data: SyncData, expectedVersion: string): Promise<string> {
     if (!expectedVersion.length || expectedVersion.length > 128) throw new Error('设备版本无效，请重新连接。');
     const copy = forSync(data);
-    const snapshot = await this.request(JSON.stringify({ protocol: 1, key: this.invitation.key, operation: 'write', expectedVersion: expectedVersion, data: copy }));
+    const snapshot = await this.request(JSON.stringify({ protocol: 1, key: this.sessionKey || this.invitation.key, operation: 'write', expectedVersion: expectedVersion, data: copy }));
     if (await contentHash(copy) !== await contentHash(snapshot.data)) throw new Error('电脑确认的内容与发送内容不同，请重新连接核对。');
     return snapshot.version;
   }
 
-  close(): void { this.closed = true; this.cancel?.(); }
+  close(): void { this.closed = true; this.cancel?.(); this.sessionKey = ''; }
 
   private async fingerprint(bytes: Uint8Array): Promise<string> {
     // getRemoteCertificate may return PEM or DER; Windows hashes the DER certificate bytes.
@@ -44,9 +49,9 @@ export class PeerClient implements SyncTransport {
     } catch (error) { Logger.error('PeerCertificateDigest', error as Error); throw new Error('无法验证电脑证书，请重试。'); }
   }
 
-  private request(text: string): Promise<TransportSnapshot> {
+  private request(text: string, pairing: boolean = false): Promise<TransportSnapshot> {
     if (this.closed || this.active) return Promise.reject(new Error('连接不可用，请重新连接。'));
-    requireActive(this.invitation);
+    if (pairing || !this.sessionKey) requireActive(this.invitation);
     const frame = encodeFrame(text), tls = socket.constructTLSSocketInstance(); this.active = tls;
     const log = Logger.begin('PeerRequest');
     return new Promise<TransportSnapshot>((resolve, reject) => {
@@ -74,7 +79,11 @@ export class PeerClient implements SyncTransport {
           Logger.info('PeerTLS', 'received');
           if (!verified) throw new Error('设备在验证身份前发送了数据。');
           const result = reader.push(new Uint8Array(message.message));
-          if (result !== undefined) finish(undefined, parsePeerResponse(result));
+          if (result !== undefined) {
+            const snapshot = parsePeerResponse(result);
+            if (pairing) this.sessionKey = parsePeerSessionKey(result);
+            finish(undefined, snapshot);
+          }
         } catch (error) { finish(error as Error); }
       });
       tls.on('close', () => finish(new Error('设备连接已关闭，结果未确认；请重新连接并核对数据。')));
@@ -87,13 +96,14 @@ export class PeerClient implements SyncTransport {
         // This protocol trusts only the invitation's fingerprint, not the public CA store.
         // No key or snapshot is sent until the explicit pin comparison succeeds.
         await tls.connect({ address: { address: this.invitation.address, port: this.invitation.port, family: 1 },
-          secureOptions: { protocols: [socket.Protocol.TLSv12, socket.Protocol.TLSv13] }, skipRemoteValidation: true });
+          secureOptions: { protocols: [socket.Protocol.TLSv12, socket.Protocol.TLSv13] }, skipRemoteValidation: true, timeout: 10000 });
         if (settled) { cleanup(); return; }
         const certificate = await tls.getRemoteCertificate();
         const actual = await this.fingerprint(certificate.data);
         if (settled) { cleanup(); return; }
         if (actual !== this.invitation.fingerprint.toLowerCase()) throw new Error('电脑证书与配对码不符，已阻止发送数据。');
-        requireActive(this.invitation); verified = true;
+        if (pairing || !this.sessionKey) requireActive(this.invitation);
+        verified = true;
         Logger.info('PeerTLS', 'identity_verified');
         await tls.send(frame.buffer as ArrayBuffer);
       };

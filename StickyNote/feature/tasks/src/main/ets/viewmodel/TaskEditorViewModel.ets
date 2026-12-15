@@ -67,7 +67,8 @@ export class TaskEditorViewModel {
     });
   }
 
-  add(parentId: string = ''): void {
+  add(parentId: string = ''): string {
+    let addedId = '';
     this.edit((list: TaskList) => {
       let items = list.items;
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -78,9 +79,40 @@ export class TaskEditorViewModel {
         if (this.depth(list.items, target, 0) >= 15) throw new Error('子任务最多支持 16 层。');
         items = parent.subItems;
       }
-      const item = createTask(); item.order = items.reduce((max: number, task: TaskItem) => Math.max(max, task.order), 0) + 1;
+      const item = createTask(); item.text = '';
+      item.order = items.reduce((max: number, task: TaskItem) => Math.max(max, task.order), 0) + 1;
       items.push(item);
+      addedId = item.id;
     });
+    return addedId && this.find(this.draft.items, addedId) ? addedId : '';
+  }
+
+  next(id: string = ''): string {
+    if (this.busy || this.readOnly || this.loading || this.failed) return '';
+    if (!id) return this.rows[0]?.item.id || this.add();
+    const siblings = this.siblings(this.draft.items, id);
+    if (!siblings) return '';
+    const index = siblings.findIndex((item: TaskItem) => item.id === id);
+    const following = siblings.slice(index + 1).find((item: TaskItem) => this.draft.showCompleted || !item.isDone);
+    if (following) return following.id;
+    // Repeated Enter on an empty trailing row must not create endless blank tasks.
+    if (!siblings[index].text.trim()) return id;
+    let addedId = '';
+    this.edit((list: TaskList) => {
+      const items = this.siblings(list.items, id);
+      if (!items) return;
+      const item = createTask(); item.text = '';
+      item.order = items.reduce((max: number, task: TaskItem) => Math.max(max, task.order), 0) + 1;
+      items.splice(items.findIndex((entry: TaskItem) => entry.id === id) + 1, 0, item);
+      addedId = item.id;
+    });
+    return addedId && this.find(this.draft.items, addedId) ? addedId : '';
+  }
+
+  async saveOnExit(repository: NoteRepository): Promise<boolean> {
+    if (this.busy) return false;
+    if (!this.dirty || this.readOnly) return true;
+    return this.save(repository);
   }
 
   remove(id: string): void {
@@ -149,6 +181,14 @@ export class TaskEditorViewModel {
     for (const item of items) {
       if (item.id === id) return item;
       const found = this.find(item.subItems, id); if (found) return found;
+    }
+    return undefined;
+  }
+
+  private siblings(items: TaskItem[], id: string): TaskItem[] | undefined {
+    if (items.some((item: TaskItem) => item.id === id)) return items;
+    for (const item of items) {
+      const found = this.siblings(item.subItems, id); if (found) return found;
     }
     return undefined;
   }

@@ -29,6 +29,10 @@
       "value": "#A23632"
     },
     {
+      "name": "sn_on_danger",
+      "value": "#FFFFFF"
+    },
+    {
       "name": "sn_soft",
       "value": "#EEE6D2"
     },

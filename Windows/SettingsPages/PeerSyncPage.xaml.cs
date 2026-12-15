@@ -21,16 +21,30 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         AddressBox.SelectedIndex = 0;
         AddressBox.SelectionChanged += (_, _) => InvalidateFirewallStatus();
         PortBox.TextChanged += (_, _) => InvalidateFirewallStatus();
+        _host = App.Current.PeerHost;
+        if (_host?.IsActive == true)
+        {
+            HostSetup.IsEnabled = ConnectPanel.IsEnabled = false;
+            CopyButton.IsEnabled = StopButton.IsEnabled = true;
+            InvitationBox.Text = _host.Invitation.ExpiresAt > DateTimeOffset.UtcNow ? _host.Invitation.Encode() : string.Empty;
+            _timer.Start();
+        }
         _timer.Tick += async (_, _) =>
         {
             if (_host is null || _stopping) return;
             if (!_host.IsActive) { await StopHostAsync(); HostStatus.Text = "配对已过期，接收已停止。"; }
-            else HostStatus.Text = $"正在接收，配对码有效至 {_host.Invitation.ExpiresAt.ToLocalTime():HH:mm:ss}";
+            else HostStatus.Text = _host.HasPairedDevices ? "设备已配对，自动同步接收中。关闭设置后仍继续，停止接收将撤销所有会话。"
+                : $"正在等待配对，配对码有效至 {_host.Invitation.ExpiresAt.ToLocalTime():HH:mm:ss}";
+            if (_host?.Invitation.ExpiresAt <= DateTimeOffset.UtcNow) { InvitationBox.Clear(); CopyButton.IsEnabled = false; }
         };
     }
 
     public bool IsBusy => _busy || _receiving || _stopping || _firewallBusy;
-    public Task ClosePageAsync() => StopHostAsync();
+    public Task ClosePageAsync()
+    {
+        if (_host?.HasPairedDevices == true) { _timer.Stop(); return Task.CompletedTask; }
+        return StopHostAsync();
+    }
 
     private void Start_Click(object sender, RoutedEventArgs e)
     {
@@ -44,9 +58,20 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
                 ct => Dispatcher.InvokeAsync(() =>
                 {
                     ct.ThrowIfCancellationRequested();
-                    return PeerWire.Snapshot(App.Current.CaptureSyncData());
+                    return PeerWire.Snapshot(App.Current.CaptureDurablePeerData());
                 }, DispatcherPriority.Normal, ct).Task,
-                (data, expected, ct) => Dispatcher.InvokeAsync(() => Receive(data, expected, ct), DispatcherPriority.Normal, ct).Task);
+                (data, expected, ct) => Dispatcher.InvokeAsync(() => Receive(data, expected, ct), DispatcherPriority.Normal, ct).Task,
+                approveAutoPair: ct => Dispatcher.InvokeAsync(() =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var answer = System.Windows.MessageBox.Show(
+                        "允许持有此配对码的设备开启持续双向自动同步吗？\n\n配对后，已保存的修改自动合并；同一处冲突由手机提示选择。接收将备份本机内容，不再逐次弹窗。关闭设置后仍接收，停止接收或退出应用会撤销配对。",
+                        "配对并开启自动同步", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+                    ct.ThrowIfCancellationRequested();
+                    return answer == MessageBoxResult.Yes;
+                }, DispatcherPriority.Normal, ct).Task,
+                autoWrite: (data, expected, ct) => Dispatcher.InvokeAsync(() => Receive(data, expected, ct, true), DispatcherPriority.Normal, ct).Task);
+            App.Current.PeerHost = _host;
             InvitationBox.Text = _host.Invitation.Encode();
             HostSetup.IsEnabled = ConnectPanel.IsEnabled = false;
             CopyButton.IsEnabled = StopButton.IsEnabled = true;
@@ -56,7 +81,7 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         catch (Exception ex) { StatusText.Text = "无法开启接收：" + PeerFirewall.ConnectionFailure(ex, false); }
     }
 
-    private TransportSnapshot Receive(SyncData data, string expected, CancellationToken ct)
+    private TransportSnapshot Receive(SyncData data, string expected, CancellationToken ct, bool automatic = false)
     {
         ct.ThrowIfCancellationRequested();
         if (_receiving || _stopping || _firewallBusy) throw new PeerSyncException("本机正在处理另一次同步或权限操作，请稍后再试。");
@@ -65,15 +90,18 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         {
             if (SnapshotTools.Hash(App.Current.CaptureSyncData()) != expected)
                 throw new PeerSyncException("接收设备的数据已变化，请重新读取后再同步。");
-            var answer = System.Windows.MessageBox.Show(Window.GetWindow(this)!,
+            if (!automatic)
+            {
+            var answer = System.Windows.MessageBox.Show(
                 $"已配对设备请求用 {data.Notes.Count} 张便签、{data.TaskLists.Count} 个清单替换本机完整同步数据。\n\n替换前会备份本机数据。是否接收？",
                 "接收设备数据", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
             ct.ThrowIfCancellationRequested();
             if (answer != MessageBoxResult.Yes) throw new PeerSyncException("对方取消了接收，本次同步未执行。");
+            }
             if (SnapshotTools.Hash(App.Current.CaptureSyncData()) != expected)
                 throw new PeerSyncException("确认期间本机数据已变化，请重新同步。");
-            App.Current.ApplySyncData(data);
-            StatusText.Text = "已接收另一台设备的数据，本机原数据已备份。";
+            App.Current.ApplySyncData(data, automatic);
+            StatusText.Text = automatic ? "已自动合并配对设备的修改，本机原数据已备份。" : "已接收另一台设备的数据，本机原数据已备份。";
             return PeerWire.Snapshot(App.Current.CaptureSyncData());
         }
         finally { _receiving = false; }
@@ -210,6 +238,7 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         }
         finally
         {
+            if (ReferenceEquals(App.Current.PeerHost, _host)) App.Current.PeerHost = null;
             _host = null; _stopping = false;
             InvitationBox.Clear();
             HostSetup.IsEnabled = ConnectPanel.IsEnabled = !_firewallBusy && !_busy;

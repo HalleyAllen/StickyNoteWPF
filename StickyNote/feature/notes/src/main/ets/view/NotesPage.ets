@@ -65,14 +65,14 @@ export struct NotesPage {
       } else if (this.cards) {
         Grid() {
           Repeat<Note>(this.vm.visibleNotes).each((entry: RepeatItem<Note>) => {
-            GridItem() { this.noteCard(entry.item) }
+            GridItem() { this.noteCard(entry) }
           }).key((note: Note) => note.id).virtualScroll()
         }.columnsTemplate(this.columns === 1 ? '1fr' : '1fr 1fr').columnsGap(12).rowsGap(12)
           .layoutWeight(1).width('100%').scrollBar(BarState.Auto)
       } else {
         List() {
           Repeat<Note>(this.vm.visibleNotes).each((entry: RepeatItem<Note>) => {
-            ListItem() { this.noteCard(entry.item) }
+            ListItem() { this.noteCard(entry) }
           }).key((note: Note) => note.id).virtualScroll()
         }.layoutWeight(1).width('100%')
       }
@@ -88,23 +88,23 @@ export struct NotesPage {
   }
 
   @Builder
-  private noteCard(note: Note) {
+  private noteCard($$: RepeatItem<Note>) {
     Button({ type: ButtonType.Normal }) {
       Column({ space: 12 }) {
-        Text(note.title.trim() || '未命名便签').fontSize(17).fontWeight(FontWeight.Medium)
+        Text($$.item.title.trim() || '未命名便签').fontSize(17).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.sn_text')).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text(note.text.slice(0, 300) || '还没有正文').fontSize(14).fontColor($r('app.color.sn_secondary'))
+        Text($$.item.text.slice(0, 300) || '还没有正文').fontSize(14).fontColor($r('app.color.sn_secondary'))
           .maxLines(this.cards ? 4 : 2).textOverflow({ overflow: TextOverflow.Ellipsis })
         Blank()
         Row() {
-          Text(new Date(note.createdAt).toLocaleDateString()).fontSize(12).fontColor($r('app.color.sn_secondary'))
-          if (note.isLocked || note.isArchived) { Text(' · 只读').fontSize(12).fontColor($r('app.color.sn_secondary')) }
+          Text(new Date($$.item.createdAt).toLocaleDateString()).fontSize(12).fontColor($r('app.color.sn_secondary'))
+          if ($$.item.isLocked || $$.item.isArchived) { Text(' · 只读').fontSize(12).fontColor($r('app.color.sn_secondary')) }
         }.width('100%')
       }.alignItems(HorizontalAlign.Start).padding(this.cards ? 16 : { top: 16, bottom: 16 }).width('100%')
         .constraintSize({ minHeight: this.cards ? 178 : 112 })
     }.width('100%').borderRadius(this.cards ? UiTokens.cardRadius : 0)
-      .backgroundColor(this.cards ? this.paper(note) : Color.Transparent)
+      .backgroundColor(this.cards ? this.paper($$.item) : Color.Transparent)
       .border({ width: { bottom: this.cards ? 0 : 0.5 }, color: $r('app.color.sn_line') })
-      .onClick(() => this.onEdit(note.id))
+      .onClick(() => this.onEdit($$.item.id))
   }
 }

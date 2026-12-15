@@ -36,6 +36,7 @@ async function createFixture(root, initialData) {
   const cert = fs.readFileSync(certPath), key = fs.readFileSync(keyPath);
   const state = { data: initialData, version: 'opaque-computer-v1', requests: [], reject: false, hang: false };
   const secret = crypto.randomBytes(32).toString('hex');
+  const sessionSecret = crypto.randomBytes(32).toString('hex');
   const server = tls.createServer({ cert, key, minVersion: 'TLSv1.2' }, stream => {
     let bytes = Buffer.alloc(0);
     stream.on('error', () => {}); stream.setTimeout(3000, () => stream.destroy());
@@ -46,10 +47,14 @@ async function createFixture(root, initialData) {
       const request = JSON.parse(bytes.subarray(4, length + 4)); state.requests.push(request);
       if (state.hang) return;
       let response;
-      if (request.key !== secret) response = { status: 'unauthorized' };
+      if (!(request.key === secret && !state.pairingExpired || request.key === sessionSecret && state.paired)) response = { status: 'unauthorized' };
+      else if (request.operation === 'pair') {
+        state.paired = !state.rejectPair;
+        response = state.rejectPair ? { status: 'rejected' } : { status: 'ok', sessionKey: sessionSecret, snapshot: { version: state.version, data: state.data } };
+      }
       else if (request.operation === 'write' && (state.reject || request.expectedVersion !== state.version)) response = { status: 'rejected' };
       else {
-        if (request.operation === 'write') { state.data = request.data; state.version = 'opaque-computer-v2'; }
+        if (request.operation === 'write') { state.data = request.data; state.writeCount = (state.writeCount || 0) + 1; state.version = 'opaque-computer-v' + (state.writeCount + 1); }
         response = { status: 'ok', snapshot: { version: state.version, data: state.corruptAck && request.operation === 'write' ? { notes: [], taskLists: [] } : state.data } };
       }
       const body = Buffer.from(JSON.stringify(response)); const prefix = Buffer.alloc(4); prefix.writeUInt32BE(body.length);
