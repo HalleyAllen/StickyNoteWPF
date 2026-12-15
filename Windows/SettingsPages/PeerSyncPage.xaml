@@ -23,7 +23,19 @@
                         <Button x:Name="StopButton" Content="停止接收" Width="100" Height="34" Click="Stop_Click" IsEnabled="False"/>
                     </WrapPanel>
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiMuted}" FontSize="12" Margin="0,10,0,0"
-                               Text="配对码 10 分钟后失效。持有码的设备可读取本机同步内容；替换本机数据还需你确认。只将配对码交给你信任的设备。Windows 防火墙如有提示，请允许专用网络访问。"/>
+                               Text="配对码 10 分钟后失效。持有码的设备可读取本机同步内容；替换本机数据还需你确认。只将配对码交给你信任的设备。接收开启不代表另一台设备一定能穿过防火墙连接。"/>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="防火墙与网络" Margin="0,16,0,0" Padding="12">
+                <StackPanel>
+                    <TextBlock x:Name="FirewallStatus" Text="点击检查，查看所选网络与本程序入站规则。" TextWrapping="Wrap" Foreground="{DynamicResource UiMuted}"/>
+                    <TextBlock Text="授权规则仅允许当前程序、所选本机地址与 TCP 端口，在专用网络接收本地子网连接。不会关闭防火墙，也不会开放公用网络。规则会保留到手动移除；地址、端口或程序路径变化后需重新检查。" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UiMuted}" Margin="0,8,0,10"/>
+                    <WrapPanel>
+                        <Button x:Name="CheckFirewallButton" Content="检查状态" Height="34" Padding="12,0" Click="CheckFirewall_Click" Margin="0,0,8,8"/>
+                        <Button x:Name="AllowFirewallButton" Content="授权添加 / 更新规则" Height="34" Padding="12,0" IsEnabled="False" Click="AllowFirewall_Click" Margin="0,0,8,8"/>
+                        <Button x:Name="RemoveFirewallButton" Content="移除规则" Height="34" Padding="12,0" IsEnabled="False" Click="RemoveFirewall_Click" Margin="0,0,8,8"/>
+                        <Button Content="打开网络设置" Height="34" Padding="12,0" Click="NetworkSettings_Click" Margin="0,0,0,8"/>
+                    </WrapPanel>
                 </StackPanel>
             </GroupBox>
             <GroupBox Header="连接另一台设备" Padding="12" Margin="0,16,0,0">

@@ -1,15 +1,18 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="UiCanvas" Color="#191C22"/>
-    <SolidColorBrush x:Key="UiSurface" Color="#242830"/>
-    <SolidColorBrush x:Key="UiSidebar" Color="#20242B"/>
-    <SolidColorBrush x:Key="UiText" Color="#E8ECF2"/>
-    <SolidColorBrush x:Key="UiMuted" Color="#A6B0BF"/>
-    <SolidColorBrush x:Key="UiLine" Color="#3B4350"/>
-    <SolidColorBrush x:Key="UiAccent" Color="#91B8FF"/>
-    <SolidColorBrush x:Key="UiSelected" Color="#363E4B"/>
+    <SolidColorBrush x:Key="UiCanvas" Color="#141414"/>
+    <SolidColorBrush x:Key="UiSurface" Color="#262626"/>
+    <SolidColorBrush x:Key="UiSidebar" Color="#1C1C1C"/>
+    <SolidColorBrush x:Key="UiText" Color="#FAFAFA"/>
+    <SolidColorBrush x:Key="UiMuted" Color="#ADADAD"/>
+    <SolidColorBrush x:Key="UiLine" Color="#404040"/>
+    <SolidColorBrush x:Key="UiAccent" Color="#EEEEEE"/>
+    <SolidColorBrush x:Key="UiSelected" Color="#363636"/>
     <SolidColorBrush x:Key="UiDanger" Color="#FF9292"/>
-    <SolidColorBrush x:Key="UiAccentText" Color="#16223A"/>
+    <SolidColorBrush x:Key="UiAccentText" Color="#202020"/>
     <!-- A neutral halo remains visible against the dark canvas and colored cards. -->
+    <SolidColorBrush x:Key="UiHover" Color="#333333"/>
+    <SolidColorBrush x:Key="UiTabTrack" Color="#202020"/>
+    <SolidColorBrush x:Key="UiSwitchTrack" Color="#777777"/>
     <DropShadowEffect x:Key="UiCardShadow" Color="#D5DEEB" BlurRadius="14" ShadowDepth="0" Opacity="0.5" RenderingBias="Quality"/>
 </ResourceDictionary>

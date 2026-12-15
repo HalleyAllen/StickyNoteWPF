@@ -108,6 +108,7 @@ internal static class Program
             try
             {
                 Render(settings, "settings");
+                WorkspaceChecks.Run(settings, Render);
                 settings.SelectSection(SettingsSection.NoteAppearance);
                 Render(settings, "default-appearance");
                 settings.SelectSection(SettingsSection.TaskAppearance);
@@ -124,6 +125,9 @@ internal static class Program
                 ((ComboBox)peer.FindName("AddressBox")).ItemsSource = new[] { "192.168.1.10" };
                 ((ComboBox)peer.FindName("AddressBox")).SelectedIndex = 0;
                 Render(settings, "peer-sync");
+                ((ScrollViewer)peer.Content).ScrollToVerticalOffset(360);
+                Render(settings, "peer-firewall");
+                ((ScrollViewer)peer.Content).ScrollToTop();
                 settings.Width = settings.MinWidth;
                 settings.Height = settings.MinHeight;
                 Render(settings, "settings-small");

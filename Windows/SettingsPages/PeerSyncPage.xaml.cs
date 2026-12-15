@@ -3,6 +3,7 @@ using System.Net;
 using System.Windows;
 using System.Windows.Threading;
 using StickyNoteWPF.Sync;
+using StickyNoteWPF.Services;
 
 namespace StickyNoteWPF;
 
@@ -10,6 +11,7 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
 {
     private PeerSyncHost? _host;
     private bool _busy, _receiving, _stopping;
+    private bool _firewallBusy;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     public PeerSyncPage()
@@ -17,6 +19,8 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         InitializeComponent();
         AddressBox.ItemsSource = PeerInvitation.LocalAddresses();
         AddressBox.SelectedIndex = 0;
+        AddressBox.SelectionChanged += (_, _) => InvalidateFirewallStatus();
+        PortBox.TextChanged += (_, _) => InvalidateFirewallStatus();
         _timer.Tick += async (_, _) =>
         {
             if (_host is null || _stopping) return;
@@ -25,11 +29,12 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         };
     }
 
-    public bool IsBusy => _busy || _receiving || _stopping;
+    public bool IsBusy => _busy || _receiving || _stopping || _firewallBusy;
     public Task ClosePageAsync() => StopHostAsync();
 
     private void Start_Click(object sender, RoutedEventArgs e)
     {
+        if (IsBusy || _host is not null) return;
         try
         {
             if (!int.TryParse(PortBox.Text, out var port) || port is < 1024 or > 65535)
@@ -48,13 +53,13 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
             HostStatus.Text = "正在接收，请把配对码传给另一台设备。";
             _timer.Start();
         }
-        catch (Exception ex) { StatusText.Text = "无法开启接收：" + ex.Message; }
+        catch (Exception ex) { StatusText.Text = "无法开启接收：" + PeerFirewall.ConnectionFailure(ex, false); }
     }
 
     private TransportSnapshot Receive(SyncData data, string expected, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        if (_receiving || _stopping) throw new PeerSyncException("本机正在处理另一次同步，请稍后再试。");
+        if (_receiving || _stopping || _firewallBusy) throw new PeerSyncException("本机正在处理另一次同步或权限操作，请稍后再试。");
         _receiving = true;
         try
         {
@@ -76,15 +81,17 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
 
     private async void Sync_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || _host is not null) return;
+        if (IsBusy || _host is not null) return;
         _busy = true;
         HostSetup.IsEnabled = ConnectPanel.IsEnabled = false;
         StatusText.Text = "正在连接对方设备…";
+        var connected = false;
         try
         {
             using ISyncTransport transport = new PeerSyncClient(PairingBox.Text);
             var local = PeerWire.Snapshot(App.Current.CaptureSyncData());
             var remote = await transport.ReadAsync();
+            connected = true;
             if (SnapshotTools.Hash(App.Current.CaptureSyncData()) != local.Version)
                 throw new PeerSyncException("连接期间本机内容已修改，请重新同步。");
             if (local.Version == remote.Version) { StatusText.Text = "两台设备的数据已经一致。"; return; }
@@ -108,11 +115,80 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         }
         catch (Exception ex)
         {
-            StatusText.Text = ex is OperationCanceledException
-                ? "连接或等待确认超时，请重新连接并检查对方数据。"
-                : "同步未确认完成：" + ex.Message;
+            StatusText.Text = "同步未确认完成：" + PeerFirewall.ConnectionFailure(ex, connected);
         }
         finally { _busy = false; HostSetup.IsEnabled = ConnectPanel.IsEnabled = true; }
+    }
+
+    private void InvalidateFirewallStatus()
+    {
+        AllowFirewallButton.IsEnabled = RemoveFirewallButton.IsEnabled = false;
+        FirewallStatus.Text = "地址或端口已改变，请重新检查防火墙状态。";
+    }
+
+    private (string Address, int Port) FirewallEndpoint()
+    {
+        if (_host is not null) return (_host.Invitation.Address, _host.Invitation.Port);
+        if (AddressBox.SelectedItem is not string address || !int.TryParse(PortBox.Text, out var port) || port is < 1024 or > 65535)
+            throw new InvalidOperationException("请选择本机地址并输入 1024–65535 的端口。");
+        return (address, port);
+    }
+
+    private async void CheckFirewall_Click(object sender, RoutedEventArgs e) => await ManageFirewallAsync(null);
+    private async void AllowFirewall_Click(object sender, RoutedEventArgs e) => await ManageFirewallAsync(false);
+    private async void RemoveFirewall_Click(object sender, RoutedEventArgs e) => await ManageFirewallAsync(true);
+
+    private async Task ManageFirewallAsync(bool? remove)
+    {
+        if (IsBusy) return;
+        _firewallBusy = true;
+        StopButton.IsEnabled = false;
+        CheckFirewallButton.IsEnabled = AllowFirewallButton.IsEnabled = RemoveFirewallButton.IsEnabled = false;
+        HostSetup.IsEnabled = ConnectPanel.IsEnabled = false;
+        var prefix = "";
+        try
+        {
+            var (address, port) = FirewallEndpoint();
+            if (remove is not null)
+            {
+                if (remove == false)
+                {
+                    var check = await Task.Run(() => PeerFirewall.Inspect(address, port));
+                    if (!check.CanAllow) { FirewallStatus.Text = check.Message; return; }
+                }
+                var answer = System.Windows.MessageBox.Show(Window.GetWindow(this)!,
+                    remove == true ? "移除本应用当前路径创建的设备直连规则？之后接收可能被防火墙阻止。"
+                        : $"将为当前程序在 {address}:{port} 添加或更新 TCP 入站规则，仅允许专用网络中的本地子网访问。\n\n原有本应用规则将更新为此地址和端口；规则会保留到手动移除。是否继续管理员授权？",
+                    "设备直连防火墙", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+                if (answer != MessageBoxResult.Yes) { prefix = "已取消，规则未修改。\n"; }
+                else
+                {
+                    FirewallStatus.Text = "正在等待管理员授权…";
+                    var code = await PeerFirewall.RequestChangeAsync(address, port, remove.Value);
+                    prefix = code == 0 ? "规则操作已完成。\n" : "规则未更新，请查看授权窗口提示。\n";
+                }
+            }
+            var state = await Task.Run(() => PeerFirewall.Inspect(address, port));
+            FirewallStatus.Text = prefix + state.Message;
+            AllowFirewallButton.IsEnabled = state.CanAllow;
+            RemoveFirewallButton.IsEnabled = state.CanRemove;
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        { FirewallStatus.Text = "已取消管理员授权；规则未修改。可以继续离线使用，或点击检查后重试。"; }
+        catch (Exception ex) { FirewallStatus.Text = "操作未完成：" + ex.Message; }
+        finally
+        {
+            _firewallBusy = false;
+            CheckFirewallButton.IsEnabled = true;
+            HostSetup.IsEnabled = ConnectPanel.IsEnabled = _host is null;
+            StopButton.IsEnabled = _host is not null && !_stopping;
+        }
+    }
+
+    private void NetworkSettings_Click(object sender, RoutedEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:network-status") { UseShellExecute = true }); }
+        catch (Exception ex) { FirewallStatus.Text = "无法打开网络设置：" + ex.Message; }
     }
 
     private void Copy_Click(object sender, RoutedEventArgs e)
@@ -136,7 +212,7 @@ public partial class PeerSyncPage : System.Windows.Controls.UserControl
         {
             _host = null; _stopping = false;
             InvitationBox.Clear();
-            HostSetup.IsEnabled = ConnectPanel.IsEnabled = true;
+            HostSetup.IsEnabled = ConnectPanel.IsEnabled = !_firewallBusy && !_busy;
             HostStatus.Text = "接收已停止，旧配对码已失效。";
         }
     }

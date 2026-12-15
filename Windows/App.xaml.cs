@@ -53,6 +53,14 @@ public partial class App : System.Windows.Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // 提权助手不参与单实例激活，也不能加载或保存便签数据。
+        if (e.Args.FirstOrDefault() == PeerFirewall.Command)
+        {
+            _isExiting = true;
+            PeerFirewall.TryHandleCommand(e.Args, out var exitCode);
+            Shutdown(exitCode);
+            return;
+        }
         // 全局异常兜底日志：用于定位单文件发布等场景下的启动崩溃
         DispatcherUnhandledException += (_, args) =>
             Logger.LogException("DispatcherUnhandledException", args.Exception);
